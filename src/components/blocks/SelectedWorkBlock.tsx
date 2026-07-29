@@ -25,7 +25,12 @@ export function SelectedWorkBlock({ block }: { block: BlockOf<'selectedWork'> })
           return (
             <li key={item.id ?? item.title}>
               {link ? (
-                <CMSLink className="work-row" href={link.href} newTab={link.newTab}>
+                <CMSLink
+                  className="work-row"
+                  href={link.href}
+                  newTab={link.newTab}
+                  showExternalIndicator
+                >
                   {content}
                 </CMSLink>
               ) : (
@@ -38,4 +43,3 @@ export function SelectedWorkBlock({ block }: { block: BlockOf<'selectedWork'> })
     </Section>
   )
 }
-

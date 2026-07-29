@@ -38,7 +38,12 @@ export function MacOSApplicationsBlock({ block }: { block: BlockOf<'macOSApplica
           return (
             <li key={item.id ?? item.name}>
               {link ? (
-                <CMSLink className="app-row" href={link.href} newTab={link.newTab}>
+                <CMSLink
+                  className="app-row"
+                  href={link.href}
+                  newTab={link.newTab}
+                  showExternalIndicator
+                >
                   {content}
                 </CMSLink>
               ) : (

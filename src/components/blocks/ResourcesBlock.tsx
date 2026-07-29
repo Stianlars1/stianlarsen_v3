@@ -22,6 +22,7 @@ export function ResourcesBlock({ block }: { block: BlockOf<'resources'> }) {
                     href={link.url}
                     key={link.id ?? link.url}
                     newTab={Boolean(link.newTab)}
+                    showExternalIndicator
                   >
                     {link.label}
                   </CMSLink>
@@ -34,4 +35,3 @@ export function ResourcesBlock({ block }: { block: BlockOf<'resources'> }) {
     </Section>
   )
 }
-

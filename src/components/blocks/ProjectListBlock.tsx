@@ -22,7 +22,12 @@ export function ProjectListBlock({ block }: { block: BlockOf<'projectList'> }) {
           return (
             <li key={item.id ?? item.title}>
               {link ? (
-                <CMSLink className="index-row" href={link.href} newTab={link.newTab}>
+                <CMSLink
+                  className="index-row"
+                  href={link.href}
+                  newTab={link.newTab}
+                  showExternalIndicator
+                >
                   {content}
                 </CMSLink>
               ) : (
@@ -35,4 +40,3 @@ export function ProjectListBlock({ block }: { block: BlockOf<'projectList'> }) {
     </Section>
   )
 }
-

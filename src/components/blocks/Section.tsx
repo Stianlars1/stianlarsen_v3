@@ -25,8 +25,7 @@ export function Section({
       className={`content-section width-${width} surface-${surface} spacing-${spacing} ${className}`}
       id={settings?.anchor || undefined}
     >
-      {children}
+      <div className="section-content">{children}</div>
     </section>
   )
 }
-

@@ -13,6 +13,8 @@
   --content-max: 960px;
   --site-max: 1500px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
+  --surface-gutter: clamp(16px, 3vw, 32px);
 }
 
 [data-theme='dark'] {
@@ -235,6 +237,7 @@ ol {
   padding: 8px;
   position: absolute;
   top: calc(100% + 4px);
+  transform-origin: top center;
 }
 
 .nav-disclosure > ul a {
@@ -351,53 +354,72 @@ ol {
 }
 
 .content-section {
-  margin-inline: auto;
-  padding-block: 76px;
+  padding-block: 64px;
+  position: relative;
   scroll-margin-top: calc(var(--header-height) + 24px);
+  width: 100%;
 }
 
 .content-section + .content-section {
   border-top: 1px solid var(--border);
 }
 
-.content-section.width-narrow {
-  margin-inline-start: 0;
+.section-content {
+  margin-inline-end: auto;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+.content-section.width-narrow > .section-content {
   max-width: 68ch;
 }
 
-.content-section.width-content {
+.content-section.width-content > .section-content {
   max-width: 800px;
 }
 
-.content-section.width-wide {
+.content-section.width-wide > .section-content {
   max-width: var(--content-max);
 }
 
 .content-section.spacing-compact {
-  padding-block: 48px;
+  padding-block: 44px;
 }
 
 .content-section.spacing-generous {
-  padding-block: 104px;
+  padding-block: 84px;
 }
 
 .content-section.surface-subtle,
 .content-section.surface-inverse {
-  border-radius: var(--radius);
+  isolation: isolate;
   margin-block: 24px;
-  padding-inline: clamp(24px, 5vw, 48px);
 }
 
-.content-section.surface-subtle {
+.content-section.surface-subtle::before,
+.content-section.surface-inverse::before {
+  border-radius: calc(var(--radius) + 4px);
+  content: '';
+  inset-block: 0;
+  inset-inline: calc(var(--surface-gutter) * -1);
+  position: absolute;
+  z-index: 0;
+}
+
+.content-section.surface-subtle::before {
   background: var(--subtle);
 }
 
 .content-section.surface-inverse {
-  background: var(--inverse-background);
   color: var(--inverse-foreground);
 }
 
-.content-section > h2 {
+.content-section.surface-inverse::before {
+  background: var(--inverse-background);
+}
+
+.content-section > .section-content > h2 {
   margin-block-end: 32px;
 }
 
@@ -442,10 +464,11 @@ ol {
 }
 
 .text-action {
+  align-items: center;
   display: inline-flex;
   font-weight: 520;
+  gap: 6px;
   min-height: 44px;
-  place-items: center;
 }
 
 .index-list,
@@ -468,8 +491,9 @@ ol {
 .index-row,
 .work-row,
 .app-row {
-  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius);
   min-height: 76px;
+  position: relative;
   text-decoration: none;
 }
 
@@ -478,7 +502,13 @@ ol {
   display: grid;
   gap: 8px 24px;
   grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
-  padding-block: 18px;
+  padding: 18px 40px 18px 12px;
+}
+
+.index-list > li:not(.open-source-row),
+.work-index > li {
+  border-bottom: 1px solid var(--border);
+  padding-block: 6px;
 }
 
 .work-row {
@@ -486,7 +516,7 @@ ol {
   display: grid;
   gap: 10px 24px;
   grid-template-columns: 40px minmax(180px, 1fr) minmax(80px, auto);
-  padding: 22px 12px 22px 0;
+  padding: 16px 44px 16px 16px;
 }
 
 .work-row .row-description {
@@ -535,6 +565,11 @@ ol {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.app-list > li {
+  border-bottom: 1px solid var(--border);
+  padding-block: 8px;
+}
+
 .app-list > li:not(:last-child) {
   border-inline-end: 1px solid var(--border);
 }
@@ -544,11 +579,7 @@ ol {
   display: grid;
   gap: 16px;
   grid-template-columns: 64px minmax(0, 1fr);
-  padding: 24px;
-}
-
-.app-list > li:first-child .app-row {
-  padding-inline-start: 0;
+  padding: 16px 40px 16px 16px;
 }
 
 .app-icon {
@@ -602,7 +633,39 @@ ol {
   align-items: center;
   display: flex;
   font-size: 0.875rem;
+  gap: 6px;
   min-height: 44px;
+}
+
+.external-link-indicator {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  height: 16px;
+  justify-content: center;
+  margin-inline-start: 2px;
+  opacity: 0.64;
+  width: 16px;
+}
+
+.external-link-indicator svg {
+  height: 16px;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  width: 16px;
+}
+
+.index-row > .external-link-indicator,
+.work-row > .external-link-indicator,
+.app-row > .external-link-indicator {
+  inset-inline-end: 16px;
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .media-block figure {
@@ -637,8 +700,8 @@ ol {
 .site-footer {
   border-top: 1px solid var(--border);
   display: grid;
-  gap: 64px;
-  grid-template-columns: minmax(260px, 1fr) minmax(300px, 1fr);
+  gap: clamp(48px, 7vw, 112px);
+  grid-template-columns: minmax(260px, 330px) minmax(0, var(--content-max));
   margin-inline: auto;
   margin-block-start: 96px;
   max-width: var(--site-max);
@@ -704,13 +767,36 @@ ol {
   font-family: var(--font-mono), monospace;
 }
 
+.nav-disclosure[open] > ul,
+.mobile-navigation[open] > nav {
+  animation: disclosure-enter 160ms var(--ease-out-strong);
+}
+
+@keyframes disclosure-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   a,
   summary,
   select {
     transition-duration: 140ms;
-    transition-property: color, background-color, border-color, transform;
+    transition-property: color, background-color, border-color;
     transition-timing-function: var(--ease-out);
+  }
+
+  .external-link-indicator {
+    transition-duration: 140ms;
+    transition-property: opacity, transform;
+    transition-timing-function: var(--ease-out-strong);
   }
 
   .desktop-navigation a:hover,
@@ -725,6 +811,17 @@ ol {
     background: var(--subtle);
   }
 
+  a:hover > .external-link-indicator {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  .index-row:hover > .external-link-indicator,
+  .work-row:hover > .external-link-indicator,
+  .app-row:hover > .external-link-indicator {
+    transform: translate(1px, calc(-50% - 1px));
+  }
+
   .text-action:hover,
   .identity-links a:hover,
   .footer-groups a:hover,
@@ -732,10 +829,16 @@ ol {
     color: var(--muted);
   }
 
-  a:active,
-  button:active,
-  summary:active {
-    transform: scale(0.96);
+  .theme-control select,
+  .nav-disclosure > summary,
+  .mobile-navigation > summary {
+    transition-property: color, background-color, border-color, transform;
+  }
+
+  .theme-control select:active,
+  .nav-disclosure > summary:active,
+  .mobile-navigation > summary:active {
+    transform: scale(0.97);
   }
 }
 
@@ -771,6 +874,7 @@ ol {
     position: absolute;
     right: 0;
     top: calc(100% + 8px);
+    transform-origin: top right;
   }
 
   .mobile-navigation nav a,
@@ -829,11 +933,11 @@ ol {
   }
 
   .content-section {
-    padding-block: 64px;
+    padding-block: 56px;
   }
 
   .content-section.spacing-generous {
-    padding-block: 80px;
+    padding-block: 72px;
   }
 
   .hero-block {
@@ -873,21 +977,20 @@ ol {
   }
 
   .content-section {
-    padding-block: 52px;
+    padding-block: 44px;
   }
 
   .content-section.spacing-compact {
-    padding-block: 40px;
+    padding-block: 36px;
   }
 
   .content-section.spacing-generous {
-    padding-block: 68px;
+    padding-block: 56px;
   }
 
   .content-section.surface-subtle,
   .content-section.surface-inverse {
-    margin-inline: -8px;
-    padding-inline: 20px;
+    --surface-gutter: 8px;
   }
 
   .hero-body {
@@ -924,11 +1027,6 @@ ol {
     grid-column: 2;
   }
 
-  .app-row,
-  .app-list > li:first-child .app-row {
-    padding-inline: 0;
-  }
-
   .resource-list > li,
   .resource-list > li:nth-child(odd) {
     padding-inline: 0;
@@ -958,11 +1056,23 @@ ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  }
+
+  .nav-disclosure[open] > ul,
+  .mobile-navigation[open] > nav {
+    animation: none;
+  }
+
+  .external-link-indicator {
+    transition-property: opacity !important;
+  }
+
+  .theme-control select:active,
+  .nav-disclosure > summary:active,
+  .mobile-navigation > summary:active {
+    transform: none;
   }
 }
 

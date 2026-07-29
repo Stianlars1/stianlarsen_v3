@@ -3,11 +3,7 @@ import { CMSLink } from '@/components/site/CMSLink'
 import { Section } from './Section'
 import type { BlockOf } from './types'
 
-export function OpenSourceProjectsBlock({
-  block,
-}: {
-  block: BlockOf<'openSourceProjects'>
-}) {
+export function OpenSourceProjectsBlock({ block }: { block: BlockOf<'openSourceProjects'> }) {
   return (
     <Section settings={block.settings}>
       <h2>{block.heading}</h2>
@@ -21,7 +17,12 @@ export function OpenSourceProjectsBlock({
             {item.links?.length ? (
               <div className="row-actions">
                 {item.links.map((link) => (
-                  <CMSLink href={link.url} key={link.id ?? link.url} newTab={Boolean(link.newTab)}>
+                  <CMSLink
+                    href={link.url}
+                    key={link.id ?? link.url}
+                    newTab={Boolean(link.newTab)}
+                    showExternalIndicator
+                  >
                     {link.label}
                   </CMSLink>
                 ))}
@@ -33,4 +34,3 @@ export function OpenSourceProjectsBlock({
     </Section>
   )
 }
-

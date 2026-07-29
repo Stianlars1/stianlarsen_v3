@@ -16,9 +16,16 @@ export function LinkListBlock({ block }: { block: BlockOf<'linkList'> }) {
 
           return link ? (
             <li key={item.id ?? link.href}>
-              <CMSLink className="index-row" href={link.href} newTab={link.newTab}>
+              <CMSLink
+                className="index-row"
+                href={link.href}
+                newTab={link.newTab}
+                showExternalIndicator
+              >
                 <span>{link.label}</span>
-                {item.description ? <span className="row-description">{item.description}</span> : null}
+                {item.description ? (
+                  <span className="row-description">{item.description}</span>
+                ) : null}
               </CMSLink>
             </li>
           ) : null
@@ -27,4 +34,3 @@ export function LinkListBlock({ block }: { block: BlockOf<'linkList'> }) {
     </Section>
   )
 }
-
