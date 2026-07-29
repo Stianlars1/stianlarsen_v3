@@ -1,6 +1,7 @@
 import Image from 'next/image'
 
 import { CMSLink } from '@/components/site/CMSLink'
+import { ProfileLinkIcon } from '@/components/site/ProfileLinkIcon'
 import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
 import type { SiteSetting } from '@/payload-types'
 
@@ -34,6 +35,7 @@ export function IdentityPanel({ settings }: { settings: SiteSetting }) {
             {settings.identity.links.map((link) => (
               <li key={link.id ?? link.url}>
                 <CMSLink href={link.url} newTab={Boolean(link.newTab)}>
+                  <ProfileLinkIcon href={link.url} label={link.label} />
                   {link.label}
                 </CMSLink>
               </li>

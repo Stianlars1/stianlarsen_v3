@@ -44,21 +44,39 @@ const portrait = previewMedia(1, 'Portrait of Stian Larsen', '/preview/stian-pho
 const stationIcon = previewMedia(2, 'Station app icon', '/preview/station.png')
 const frameSnapperIcon = previewMedia(3, 'FrameSnapper app icon', '/preview/framesnapper.png')
 const dotViewerIcon = previewMedia(4, 'dotViewer app icon', '/preview/dotviewer.png')
+const larsenUtviklingLogo = previewMedia(
+  5,
+  'Larsen Utvikling logo',
+  '/preview/larsen-utvikling.png',
+)
+const tinifyLogo = previewMedia(6, 'Tinify logo', '/preview/tinify.png')
+const dbhostLogo = previewMedia(7, 'DBHost logo', '/preview/dbhost.png')
+const spissLogo = previewMedia(8, 'Spiss logo', '/preview/spiss.png')
 
 export const previewSettings = {
   id: 1,
   identity: {
     links: [
-      { id: 'linkedin', label: 'LinkedIn', newTab: true, url: 'https://www.linkedin.com/in/stianlars1' },
+      {
+        id: 'linkedin',
+        label: 'LinkedIn',
+        newTab: true,
+        url: 'https://www.linkedin.com/in/stianlars1',
+      },
       { id: 'github', label: 'GitHub', newTab: true, url: 'https://github.com/Stianlars1' },
-      { id: 'instagram', label: 'Instagram', newTab: true, url: 'https://www.instagram.com/stianlarsen' },
+      {
+        id: 'instagram',
+        label: 'Instagram',
+        newTab: true,
+        url: 'https://www.instagram.com/stianlarsen',
+      },
       {
         id: 'email',
         label: 'Email',
         newTab: false,
         url: 'mailto:stian.larsen@mac.com',
       },
-      { id: 'x', label: 'X', newTab: true, url: 'https://www.x.com/litehode' },
+      { id: 'x', label: '@litehode', newTab: true, url: 'https://www.x.com/litehode' },
       { id: 'cv', label: 'CV', newTab: true, url: '/resume.pdf' },
     ],
     location: 'Norway',
@@ -179,6 +197,7 @@ export const previewPage = {
             type: 'custom',
             url: 'https://www.larsenutvikling.no',
           },
+          media: larsenUtviklingLogo,
           meta: 'Company',
           title: 'Larsen Utvikling',
         },
@@ -190,6 +209,7 @@ export const previewPage = {
             type: 'custom',
             url: 'https://tinify.dev',
           },
+          media: tinifyLogo,
           meta: 'Product',
           title: 'Tinify',
         },
@@ -201,6 +221,7 @@ export const previewPage = {
             type: 'custom',
             url: 'https://dbhost.app',
           },
+          media: dbhostLogo,
           meta: 'Product',
           title: 'DBHost',
         },
@@ -212,6 +233,7 @@ export const previewPage = {
             type: 'custom',
             url: 'https://www.spiss.app',
           },
+          media: spissLogo,
           meta: 'Product',
           title: 'Spiss',
         },
@@ -275,14 +297,34 @@ export const previewPage = {
       id: 'preview-experience',
       items: [
         {
+          companyLink: {
+            label: 'Visit Sleipner Motor',
+            newTab: true,
+            type: 'custom',
+            url: 'https://www.sleipnergroup.com/',
+          },
           company: 'Sleipner Motor',
           id: 'sleipner',
+          period: '2026 -',
           role: 'Full Stack Developer',
+          summary: richText(
+            'TypeScript, Next.js, Python and integrations with legacy systems. Building new interfaces and modernizing infrastructure.',
+          ),
         },
         {
+          companyLink: {
+            label: 'Visit SpareBank 1 Utvikling',
+            newTab: true,
+            type: 'custom',
+            url: 'https://sparebank1.dev/',
+          },
           company: 'SpareBank 1 Utvikling',
           id: 'sparebank1',
+          period: '2023 - 2025',
           role: 'Full Stack Developer',
+          summary: richText(
+            'Built critical banking services with React and TypeScript on the frontend, Kotlin and Spring Boot on the backend, and AWS underneath.',
+          ),
         },
       ],
       settings: {
@@ -307,6 +349,8 @@ export const previewPage = {
             },
           ],
           name: 'Larsen Skills',
+          description:
+            'Portable Agent Skills for interface design, motion, accessibility and prototyping.',
         },
         {
           id: 'tinify-tools',
@@ -319,12 +363,13 @@ export const previewPage = {
             },
           ],
           name: 'Tinify developer tools',
+          description: 'Use Tinify from code, your editor or CI.',
         },
       ],
       settings: {
         anchor: 'resources',
         spacing: 'generous',
-        surface: 'subtle',
+        surface: 'default',
         width: 'wide',
       },
     },
@@ -389,11 +434,12 @@ export const previewPage = {
         },
       ],
       blockType: 'contactCallToAction',
+      content: richText('Have a project in mind or want to say hello?'),
       heading: "Let's talk.",
       id: 'preview-contact',
       settings: {
         spacing: 'generous',
-        surface: 'inverse',
+        surface: 'subtle',
         width: 'content',
       },
     },
@@ -402,4 +448,3 @@ export const previewPage = {
   title: 'Home',
   updatedAt: '2026-07-29T00:00:00.000Z',
 } as Page
-

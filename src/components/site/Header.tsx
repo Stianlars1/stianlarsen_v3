@@ -1,4 +1,5 @@
 import { CMSLink } from '@/components/site/CMSLink'
+import { MobileNavigation } from '@/components/site/MobileNavigation'
 import { ThemeControl } from '@/components/site/ThemeControl'
 import { resolveCMSLink } from '@/lib/cms/links'
 import type { Navigation, SiteSetting } from '@/payload-types'
@@ -63,28 +64,26 @@ export function Header({ navigation, settings }: HeaderProps) {
 
   return (
     <header className="site-header">
-      <CMSLink className="site-brand" href="/">
-        {settings.siteName}
-      </CMSLink>
-      <nav aria-label="Primary navigation" className="desktop-navigation">
-        <ul>
-          <NavigationItems navigation={navigation} />
-        </ul>
-      </nav>
-      <div className="header-actions">
-        {settings.theme?.allowSwitching !== false ? (
-          <ThemeControl defaultTheme={defaultTheme} />
-        ) : null}
-        <details className="mobile-navigation">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
+      <div className="site-header-inner">
+        <CMSLink className="site-brand" href="/">
+          {settings.siteName}
+        </CMSLink>
+        <nav aria-label="Primary navigation" className="desktop-navigation">
+          <ul>
+            <NavigationItems navigation={navigation} />
+          </ul>
+        </nav>
+        <div className="header-actions">
+          {settings.theme?.allowSwitching !== false ? (
+            <ThemeControl defaultTheme={defaultTheme} />
+          ) : null}
+          <MobileNavigation>
             <ul>
               <NavigationItems navigation={navigation} />
             </ul>
-          </nav>
-        </details>
+          </MobileNavigation>
+        </div>
       </div>
     </header>
   )
 }
-

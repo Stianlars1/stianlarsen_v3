@@ -36,6 +36,26 @@ const assets = [
     filename: 'dotviewer.png',
     path: path.resolve(dirname, '../public/preview/dotviewer.png'),
   },
+  {
+    alt: 'Larsen Utvikling logo',
+    filename: 'larsen-utvikling.png',
+    path: path.resolve(dirname, '../public/preview/larsen-utvikling.png'),
+  },
+  {
+    alt: 'Tinify logo',
+    filename: 'tinify.png',
+    path: path.resolve(dirname, '../public/preview/tinify.png'),
+  },
+  {
+    alt: 'DBHost logo',
+    filename: 'dbhost.png',
+    path: path.resolve(dirname, '../public/preview/dbhost.png'),
+  },
+  {
+    alt: 'Spiss logo',
+    filename: 'spiss.png',
+    path: path.resolve(dirname, '../public/preview/spiss.png'),
+  },
 ] as const
 
 const withoutDocumentFields = <T extends object>(
@@ -85,22 +105,39 @@ const createPageData = (mediaByFilename: Map<string, Media['id']>) => {
   return {
     ...data,
     layout: data.layout.map((block): Page['layout'][number] => {
-      if (block.blockType !== 'macOSApplications') {
-        return block
+      if (block.blockType === 'macOSApplications') {
+        return {
+          ...block,
+          items:
+            block.items?.map((item) => {
+              const icon =
+                item.icon && typeof item.icon === 'object' ? item.icon.filename : undefined
+
+              return {
+                ...item,
+                icon: icon ? mediaByFilename.get(icon) : undefined,
+              }
+            }) ?? [],
+        }
       }
 
-      return {
-        ...block,
-        items:
-          block.items?.map((item) => {
-            const icon = item.icon && typeof item.icon === 'object' ? item.icon.filename : undefined
+      if (block.blockType === 'selectedWork') {
+        return {
+          ...block,
+          items:
+            block.items?.map((item) => {
+              const media =
+                item.media && typeof item.media === 'object' ? item.media.filename : undefined
 
-            return {
-              ...item,
-              icon: icon ? mediaByFilename.get(icon) : undefined,
-            }
-          }) ?? [],
+              return {
+                ...item,
+                media: media ? mediaByFilename.get(media) : undefined,
+              }
+            }) ?? [],
+        }
       }
+
+      return block
     }),
   }
 }
