@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 
 import './styles.css'
+import './resources.css'
 
 const geistSans = localFont({
   display: 'swap',
@@ -43,9 +44,12 @@ export const viewport: Viewport = {
 
 export default function FrontendLayout({ children }: { children: ReactNode }) {
   return (
-    <html className={`${geistSans.variable} ${geistMono.variable}`} lang="en" suppressHydrationWarning>
+    <html
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      lang="en"
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   )
 }
-

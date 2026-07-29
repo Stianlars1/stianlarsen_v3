@@ -23,6 +23,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: 'title',
   },
   defaultPopulate: {
+    isHome: true,
     slug: true,
     title: true,
   },
@@ -102,4 +103,3 @@ export const Pages: CollectionConfig = {
     maxPerDoc: 30,
   },
 }
-

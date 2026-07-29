@@ -254,7 +254,29 @@ export interface Page {
         blockType: 'hero';
       }
     | {
+        eyebrow?: string | null;
+        title: string;
+        description?: string | null;
+        settings?: {
+          /**
+           * Optional in-page anchor. Use lowercase words separated by hyphens.
+           */
+          anchor?: string | null;
+          width?: ('narrow' | 'content' | 'wide') | null;
+          surface?: ('default' | 'subtle' | 'inverse') | null;
+          spacing?: ('compact' | 'regular' | 'generous') | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'resourceHero';
+      }
+    | {
         heading?: string | null;
+        presentation?: ('standard' | 'editorial') | null;
+        /**
+         * Optional opening paragraph with a restrained editorial drop cap.
+         */
+        leadParagraph?: string | null;
         content: {
           root: {
             type: string;
@@ -535,6 +557,101 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'macOSApplications';
+      }
+    | {
+        /**
+         * Media shown on light surfaces.
+         */
+        iconOnLight: number | Media;
+        /**
+         * Media shown on dark surfaces.
+         */
+        iconOnDark: number | Media;
+        title: string;
+        description: string;
+        tags?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional command shown with a copy button.
+         */
+        command?: string | null;
+        links: {
+          label: string;
+          url: string;
+          newTab?: boolean | null;
+          id?: string | null;
+        }[];
+        settings?: {
+          /**
+           * Optional in-page anchor. Use lowercase words separated by hyphens.
+           */
+          anchor?: string | null;
+          width?: ('narrow' | 'content' | 'wide') | null;
+          surface?: ('default' | 'subtle' | 'inverse') | null;
+          spacing?: ('compact' | 'regular' | 'generous') | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'featuredResource';
+      }
+    | {
+        eyebrow?: string | null;
+        title: string;
+        description?: string | null;
+        /**
+         * Media shown on light surfaces.
+         */
+        headerIconOnLight?: (number | null) | Media;
+        /**
+         * Media shown on dark surfaces.
+         */
+        headerIconOnDark?: (number | null) | Media;
+        headerIconPlacement?: ('start' | 'end') | null;
+        contentWidth?: ('wide' | 'compact') | null;
+        showNumbers?: boolean | null;
+        links: {
+          /**
+           * Media shown on light surfaces.
+           */
+          iconOnLight?: (number | null) | Media;
+          /**
+           * Media shown on dark surfaces.
+           */
+          iconOnDark?: (number | null) | Media;
+          title: string;
+          description: string;
+          category: string;
+          url: string;
+          newTab?: boolean | null;
+          /**
+           * Optional command shown with a copy button.
+           */
+          command?: string | null;
+          id?: string | null;
+        }[];
+        footer?: {
+          textBefore?: string | null;
+          label?: string | null;
+          url?: string | null;
+          newTab?: boolean | null;
+          textAfter?: string | null;
+        };
+        settings?: {
+          /**
+           * Optional in-page anchor. Use lowercase words separated by hyphens.
+           */
+          anchor?: string | null;
+          width?: ('narrow' | 'content' | 'wide') | null;
+          surface?: ('default' | 'subtle' | 'inverse') | null;
+          spacing?: ('compact' | 'regular' | 'generous') | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'resourceLinks';
       }
     | {
         heading: string;
@@ -963,10 +1080,29 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        resourceHero?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              settings?:
+                | T
+                | {
+                    anchor?: T;
+                    width?: T;
+                    surface?: T;
+                    spacing?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         richTextIntroduction?:
           | T
           | {
               heading?: T;
+              presentation?: T;
+              leadParagraph?: T;
               content?: T;
               settings?:
                 | T
@@ -1156,6 +1292,83 @@ export interface PagesSelect<T extends boolean = true> {
                           newTab?: T;
                         };
                     id?: T;
+                  };
+              settings?:
+                | T
+                | {
+                    anchor?: T;
+                    width?: T;
+                    surface?: T;
+                    spacing?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        featuredResource?:
+          | T
+          | {
+              iconOnLight?: T;
+              iconOnDark?: T;
+              title?: T;
+              description?: T;
+              tags?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              command?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                    id?: T;
+                  };
+              settings?:
+                | T
+                | {
+                    anchor?: T;
+                    width?: T;
+                    surface?: T;
+                    spacing?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        resourceLinks?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              headerIconOnLight?: T;
+              headerIconOnDark?: T;
+              headerIconPlacement?: T;
+              contentWidth?: T;
+              showNumbers?: T;
+              links?:
+                | T
+                | {
+                    iconOnLight?: T;
+                    iconOnDark?: T;
+                    title?: T;
+                    description?: T;
+                    category?: T;
+                    url?: T;
+                    newTab?: T;
+                    command?: T;
+                    id?: T;
+                  };
+              footer?:
+                | T
+                | {
+                    textBefore?: T;
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                    textAfter?: T;
                   };
               settings?:
                 | T
@@ -1403,6 +1616,10 @@ export interface Navigation {
           url?: string | null;
           newTab?: boolean | null;
         };
+        /**
+         * Optional context shown when this item opens a child menu.
+         */
+        description?: string | null;
         children?:
           | {
               link: {
@@ -1412,6 +1629,7 @@ export interface Navigation {
                 url?: string | null;
                 newTab?: boolean | null;
               };
+              description?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -1503,6 +1721,7 @@ export interface NavigationSelect<T extends boolean = true> {
               url?: T;
               newTab?: T;
             };
+        description?: T;
         children?:
           | T
           | {
@@ -1515,6 +1734,7 @@ export interface NavigationSelect<T extends boolean = true> {
                     url?: T;
                     newTab?: T;
                   };
+              description?: T;
               id?: T;
             };
         id?: T;

@@ -17,13 +17,27 @@ export const Navigation: GlobalConfig = {
       fields: [
         linkField({ required: true }),
         {
+          name: 'description',
+          type: 'text',
+          maxLength: 90,
+          admin: {
+            description: 'Optional context shown when this item opens a child menu.',
+          },
+        },
+        {
           name: 'children',
           type: 'array',
           maxRows: 8,
-          fields: [linkField({ required: true })],
+          fields: [
+            linkField({ required: true }),
+            {
+              name: 'description',
+              type: 'text',
+              maxLength: 90,
+            },
+          ],
         },
       ],
     },
   ],
 }
-

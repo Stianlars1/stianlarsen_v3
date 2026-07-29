@@ -1,5 +1,10 @@
 import { CMSLink } from '@/components/site/CMSLink'
 import { MobileNavigation } from '@/components/site/MobileNavigation'
+import {
+  NavigationDropdown,
+  type NavigationDestination,
+} from '@/components/site/NavigationDropdown'
+import { NavigationLink } from '@/components/site/NavigationLink'
 import { ThemeControl } from '@/components/site/ThemeControl'
 import { resolveCMSLink } from '@/lib/cms/links'
 import type { Navigation, SiteSetting } from '@/payload-types'
@@ -9,7 +14,10 @@ type HeaderProps = {
   settings: SiteSetting
 }
 
-function NavigationItems({ navigation }: Pick<HeaderProps, 'navigation'>) {
+function NavigationItems({
+  navigation,
+  variant,
+}: Pick<HeaderProps, 'navigation'> & { variant: 'desktop' | 'mobile' }) {
   return (
     <>
       {navigation.items?.map((item) => {
@@ -19,39 +27,61 @@ function NavigationItems({ navigation }: Pick<HeaderProps, 'navigation'>) {
           return null
         }
 
-        if (!item.children?.length) {
+        const children =
+          item.children?.flatMap((child) => {
+            const childLink = resolveCMSLink(child.link)
+
+            return childLink
+              ? [
+                  {
+                    ...childLink,
+                    description: child.description,
+                  } satisfies NavigationDestination,
+                ]
+              : []
+          }) ?? []
+
+        if (!children.length) {
           return (
             <li key={item.id ?? link.href}>
-              <CMSLink href={link.href} newTab={link.newTab}>
+              <NavigationLink href={link.href} newTab={link.newTab}>
                 {link.label}
-              </CMSLink>
+              </NavigationLink>
+            </li>
+          )
+        }
+
+        if (variant === 'desktop') {
+          return (
+            <li key={item.id ?? link.href}>
+              <NavigationDropdown
+                items={children}
+                overview={{
+                  ...link,
+                  description: item.description,
+                }}
+              />
             </li>
           )
         }
 
         return (
-          <li key={item.id ?? link.href}>
-            <details className="nav-disclosure">
-              <summary>{link.label}</summary>
+          <li className="mobile-navigation-group" key={item.id ?? link.href}>
+            <NavigationLink href={link.href} newTab={link.newTab}>
+              {link.label}
+            </NavigationLink>
+            {children.length ? (
               <ul>
-                <li>
-                  <CMSLink href={link.href} newTab={link.newTab}>
-                    Overview
-                  </CMSLink>
-                </li>
-                {item.children.map((child) => {
-                  const childLink = resolveCMSLink(child.link)
-
-                  return childLink ? (
-                    <li key={child.id ?? childLink.href}>
-                      <CMSLink href={childLink.href} newTab={childLink.newTab}>
-                        {childLink.label}
-                      </CMSLink>
-                    </li>
-                  ) : null
-                })}
+                {children.map((child) => (
+                  <li key={`${child.href}-${child.label}`}>
+                    <NavigationLink href={child.href} newTab={child.newTab}>
+                      <span>{child.label}</span>
+                      {child.description ? <small>{child.description}</small> : null}
+                    </NavigationLink>
+                  </li>
+                ))}
               </ul>
-            </details>
+            ) : null}
           </li>
         )
       })}
@@ -70,7 +100,7 @@ export function Header({ navigation, settings }: HeaderProps) {
         </CMSLink>
         <nav aria-label="Primary navigation" className="desktop-navigation">
           <ul>
-            <NavigationItems navigation={navigation} />
+            <NavigationItems navigation={navigation} variant="desktop" />
           </ul>
         </nav>
         <div className="header-actions">
@@ -79,7 +109,7 @@ export function Header({ navigation, settings }: HeaderProps) {
           ) : null}
           <MobileNavigation>
             <ul>
-              <NavigationItems navigation={navigation} />
+              <NavigationItems navigation={navigation} variant="mobile" />
             </ul>
           </MobileNavigation>
         </div>

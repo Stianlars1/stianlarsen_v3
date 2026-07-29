@@ -1,6 +1,8 @@
 import type { Footer, Media, Navigation, Page, SiteSetting } from '@/payload-types'
 
-const richText = (...paragraphs: string[]) => ({
+type RichTextValue = NonNullable<Extract<Page['layout'][number], { blockType: 'hero' }>['body']>
+
+const richText = (...paragraphs: string[]): RichTextValue => ({
   root: {
     children: paragraphs.map((text) => ({
       children: [
@@ -52,6 +54,26 @@ const larsenUtviklingLogo = previewMedia(
 const tinifyLogo = previewMedia(6, 'Tinify logo', '/preview/tinify.png')
 const dbhostLogo = previewMedia(7, 'DBHost logo', '/preview/dbhost.png')
 const spissLogo = previewMedia(8, 'Spiss logo', '/preview/spiss.png')
+const larsenSkillsLightLogo = previewMedia(
+  9,
+  'Larsen Skills logo for the light theme',
+  '/preview/larsen-skills-light.png',
+)
+const larsenSkillsDarkLogo = previewMedia(
+  10,
+  'Larsen Skills logo for the dark theme',
+  '/preview/larsen-skills-dark.png',
+)
+const tinifyHighContrastLightLogo = previewMedia(
+  11,
+  'Tinify high contrast logo for the light theme',
+  '/preview/tinify-high-contrast-light.png',
+)
+const tinifyHighContrastDarkLogo = previewMedia(
+  12,
+  'Tinify high contrast logo for the dark theme',
+  '/preview/tinify-high-contrast-dark.png',
+)
 
 export const previewSettings = {
   id: 1,
@@ -96,19 +118,23 @@ export const previewNavigation = {
   items: [
     {
       id: 'about',
-      link: { label: 'About', newTab: false, type: 'custom', url: '/design-preview#about' },
+      link: { label: 'About', newTab: false, type: 'custom', url: '/about' },
     },
     {
       id: 'work',
-      link: { label: 'Work', newTab: false, type: 'custom', url: '/design-preview#work' },
+      link: { label: 'Work', newTab: false, type: 'custom', url: '/work' },
     },
     {
       id: 'apps',
-      link: { label: 'Apps', newTab: false, type: 'custom', url: '/design-preview#apps' },
+      link: { label: 'Apps', newTab: false, type: 'custom', url: '/apps' },
     },
     {
       id: 'resources',
-      link: { label: 'Resources', newTab: false, type: 'custom', url: '/design-preview#resources' },
+      link: { label: 'Resources', newTab: false, type: 'custom', url: '/resources' },
+    },
+    {
+      id: 'contact',
+      link: { label: 'Contact', newTab: false, type: 'custom', url: '/contact' },
     },
   ],
 } as Navigation
@@ -121,15 +147,15 @@ export const previewFooter = {
       links: [
         {
           id: 'footer-about',
-          link: { label: 'About', newTab: false, type: 'custom', url: '/design-preview#about' },
+          link: { label: 'About', newTab: false, type: 'custom', url: '/about' },
         },
         {
           id: 'footer-work',
-          link: { label: 'Work', newTab: false, type: 'custom', url: '/design-preview#work' },
+          link: { label: 'Work', newTab: false, type: 'custom', url: '/work' },
         },
         {
           id: 'footer-apps',
-          link: { label: 'Apps', newTab: false, type: 'custom', url: '/design-preview#apps' },
+          link: { label: 'Apps', newTab: false, type: 'custom', url: '/apps' },
         },
         {
           id: 'footer-resources',
@@ -137,16 +163,20 @@ export const previewFooter = {
             label: 'Resources',
             newTab: false,
             type: 'custom',
-            url: '/design-preview#resources',
+            url: '/resources',
           },
+        },
+        {
+          id: 'footer-contact',
+          link: { label: 'Contact', newTab: false, type: 'custom', url: '/contact' },
         },
       ],
     },
   ],
   heading: 'Stian Larsen',
   id: 1,
-  introduction: 'A compact, CMS-managed portfolio.',
-  legalText: 'Built with Next.js and Payload CMS.',
+  introduction: 'Full stack developer and product maker in Norway.',
+  legalText: null,
 } as Footer
 
 export const previewPage = {
@@ -448,3 +478,344 @@ export const previewPage = {
   title: 'Home',
   updatedAt: '2026-07-29T00:00:00.000Z',
 } as Page
+
+const cloneBlockForPage = (
+  block: Page['layout'][number],
+  pageSlug: string,
+): Page['layout'][number] => {
+  const prefixIds = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+      return value.map(prefixIds)
+    }
+
+    if (!value || typeof value !== 'object') {
+      return value
+    }
+
+    const record = value as Record<string, unknown>
+
+    if (
+      'createdAt' in record &&
+      'updatedAt' in record &&
+      ('filename' in record || 'url' in record)
+    ) {
+      return value
+    }
+
+    return Object.fromEntries(
+      Object.entries(record).map(([key, child]) => [
+        key,
+        key === 'id' && typeof child === 'string' ? `${pageSlug}-${child}` : prefixIds(child),
+      ]),
+    )
+  }
+
+  return prefixIds(structuredClone(block)) as Page['layout'][number]
+}
+
+const homeBlock = (blockType: Page['layout'][number]['blockType']) => {
+  const block = previewPage.layout.find((candidate) => candidate.blockType === blockType)
+
+  if (!block) {
+    throw new Error(`The preview homepage is missing its ${blockType} block`)
+  }
+
+  return block
+}
+
+const pageHero = (pageSlug: string, showIdentity: boolean) => {
+  const hero = cloneBlockForPage(homeBlock('hero'), pageSlug)
+
+  if (hero.blockType !== 'hero') {
+    throw new Error('Unable to create a page hero from the homepage hero')
+  }
+
+  return {
+    ...hero,
+    showIdentity,
+  }
+}
+
+const publishedPage = ({
+  id,
+  layout,
+  meta,
+  slug,
+  title,
+}: {
+  id: number
+  layout: Page['layout']
+  meta?: Page['meta']
+  slug: string
+  title: string
+}): Page =>
+  ({
+    _status: 'published',
+    createdAt: '2026-07-29T00:00:00.000Z',
+    id,
+    isHome: false,
+    layout,
+    meta,
+    slug,
+    title,
+    updatedAt: '2026-07-29T00:00:00.000Z',
+  }) as Page
+
+export const previewAboutPage = publishedPage({
+  id: 2,
+  layout: [
+    {
+      ...pageHero('about', false),
+      body: undefined,
+    },
+    {
+      blockType: 'richTextIntroduction',
+      content: richText(
+        'Today, I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
+      ),
+      id: 'about-origin-story',
+      leadParagraph:
+        "My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination.",
+      presentation: 'editorial',
+      settings: {
+        spacing: 'regular',
+        surface: 'default',
+        width: 'narrow',
+      },
+    },
+    cloneBlockForPage(homeBlock('experienceTimeline'), 'about'),
+    cloneBlockForPage(homeBlock('contactCallToAction'), 'about'),
+  ],
+  meta: {
+    description:
+      'I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
+    noIndex: false,
+    title: 'About',
+  },
+  slug: 'about',
+  title: 'About',
+})
+
+export const previewWorkPage = publishedPage({
+  id: 3,
+  layout: [
+    {
+      actions: [],
+      blockType: 'hero',
+      headline: 'Work',
+      id: 'work-hero',
+      settings: {
+        spacing: 'generous',
+        surface: 'default',
+        width: 'content',
+      },
+      showIdentity: false,
+    },
+    cloneBlockForPage(homeBlock('selectedWork'), 'work'),
+    cloneBlockForPage(homeBlock('openSourceProjects'), 'work'),
+    cloneBlockForPage(homeBlock('contactCallToAction'), 'work'),
+  ],
+  meta: {
+    noIndex: false,
+    title: 'Work',
+  },
+  slug: 'work',
+  title: 'Work',
+})
+
+export const previewAppsPage = publishedPage({
+  id: 4,
+  layout: [
+    {
+      actions: [],
+      blockType: 'hero',
+      headline: 'macOS applications',
+      id: 'apps-hero',
+      settings: {
+        spacing: 'generous',
+        surface: 'default',
+        width: 'content',
+      },
+      showIdentity: false,
+    },
+    cloneBlockForPage(homeBlock('macOSApplications'), 'apps'),
+    cloneBlockForPage(homeBlock('contactCallToAction'), 'apps'),
+  ],
+  meta: {
+    noIndex: false,
+    title: 'Apps',
+  },
+  slug: 'apps',
+  title: 'Apps',
+})
+
+export const previewContactPage = publishedPage({
+  id: 5,
+  layout: [
+    {
+      actions: [
+        {
+          id: 'contact-email',
+          link: {
+            label: 'stian.larsen@mac.com',
+            newTab: false,
+            type: 'custom',
+            url: 'mailto:stian.larsen@mac.com',
+          },
+        },
+      ],
+      blockType: 'hero',
+      body: richText('Have a project in mind or want to say hello?'),
+      headline: "Let's talk.",
+      id: 'contact-hero',
+      settings: {
+        spacing: 'generous',
+        surface: 'default',
+        width: 'content',
+      },
+      showIdentity: false,
+    },
+  ],
+  meta: {
+    description: 'Have a project in mind or want to say hello?',
+    noIndex: false,
+    title: 'Contact',
+  },
+  slug: 'contact',
+  title: 'Contact',
+})
+
+export const previewResourcesPage = publishedPage({
+  id: 6,
+  layout: [
+    {
+      blockType: 'resourceHero',
+      description:
+        'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
+      eyebrow: 'Developer tools',
+      id: 'resources-hero',
+      settings: {
+        spacing: 'generous',
+        surface: 'default',
+        width: 'wide',
+      },
+      title: 'Resources I build and share.',
+    },
+    {
+      blockType: 'featuredResource',
+      command: 'npx skills add Stianlars1/larsen-skills',
+      description:
+        'Eight portable Agent Skills for interface design, motion, accessibility, visual analysis and prototyping.',
+      iconOnDark: larsenSkillsDarkLogo,
+      iconOnLight: larsenSkillsLightLogo,
+      id: 'resources-larsen-skills',
+      links: [
+        {
+          id: 'resources-larsen-skills-github',
+          label: 'View on GitHub',
+          newTab: true,
+          url: 'https://github.com/Stianlars1/larsen-skills',
+        },
+        {
+          id: 'resources-larsen-skills-install',
+          label: 'Read the installation guide',
+          newTab: true,
+          url: 'https://github.com/Stianlars1/larsen-skills#install',
+        },
+      ],
+      settings: {
+        anchor: 'larsen-skills',
+        spacing: 'regular',
+        surface: 'default',
+        width: 'wide',
+      },
+      tags: [
+        { id: 'resources-larsen-skills-interface', label: 'Interface' },
+        { id: 'resources-larsen-skills-motion', label: 'Motion' },
+        { id: 'resources-larsen-skills-accessibility', label: 'Accessibility' },
+        { id: 'resources-larsen-skills-prototyping', label: 'Prototyping' },
+      ],
+      title: 'Larsen Skills',
+    },
+    {
+      blockType: 'resourceLinks',
+      contentWidth: 'compact',
+      description: 'Use Tinify from code, your editor or CI.',
+      footer: {
+        label: 'See more projects',
+        newTab: false,
+        textAfter: 'I build for clients and my own initiatives.',
+        textBefore: 'These resources are open and built to be useful in everyday work.',
+        url: '/work',
+      },
+      headerIconOnDark: tinifyHighContrastDarkLogo,
+      headerIconOnLight: tinifyHighContrastLightLogo,
+      headerIconPlacement: 'start',
+      id: 'resources-tinify',
+      links: [
+        {
+          category: 'MCP',
+          command: 'npx -y @tinify-dev/mcp',
+          description: 'Five image tools for Claude, Cursor, Codex and other MCP clients.',
+          id: 'resources-tinify-mcp',
+          newTab: true,
+          title: 'MCP server',
+          url: 'https://tinify.dev/mcp',
+        },
+        {
+          category: 'NPM',
+          command: 'npm install @tinify-dev/client',
+          description: 'A zero-dependency client for compression, resize, crop, convert and usage.',
+          id: 'resources-tinify-client',
+          newTab: true,
+          title: 'TypeScript client',
+          url: 'https://www.npmjs.com/package/@tinify-dev/client',
+        },
+        {
+          category: 'Plugin',
+          command:
+            '/plugin marketplace add Stianlars1/tinify-plugin\n/plugin install tinify@tinify',
+          description: 'Tinify tools and a portable image skill bundled as a Claude plugin.',
+          id: 'resources-tinify-plugin',
+          newTab: true,
+          title: 'Claude plugin',
+          url: 'https://github.com/Stianlars1/tinify-plugin',
+        },
+        {
+          category: 'CI',
+          command: 'uses: tinify-dev/compress-action@v1',
+          description: 'Check or compress images in CI without hidden git pushes.',
+          id: 'resources-tinify-action',
+          newTab: true,
+          title: 'GitHub Action',
+          url: 'https://github.com/Stianlars1/tinify-compress-action',
+        },
+      ],
+      settings: {
+        anchor: 'tinify',
+        spacing: 'regular',
+        surface: 'default',
+        width: 'wide',
+      },
+      showNumbers: true,
+      title: 'Tinify developer tools',
+    },
+  ],
+  meta: {
+    description:
+      'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
+    noIndex: false,
+    title: 'Resources',
+  },
+  slug: 'resources',
+  title: 'Resources',
+})
+
+export const previewPages = [
+  previewPage,
+  previewAboutPage,
+  previewWorkPage,
+  previewAppsPage,
+  previewResourcesPage,
+  previewContactPage,
+]

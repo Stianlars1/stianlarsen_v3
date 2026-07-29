@@ -49,10 +49,17 @@ export default async function CMSPage({ params }: PageProps) {
     notFound()
   }
 
+  const hero = data.page.layout.find((block) => block.blockType === 'hero')
+  const showIdentity = hero?.blockType === 'hero' && hero.showIdentity !== false
+
   return (
-    <SiteFrame footer={data.footer} navigation={data.navigation} settings={data.settings}>
+    <SiteFrame
+      footer={data.footer}
+      navigation={data.navigation}
+      settings={data.settings}
+      showIdentity={showIdentity}
+    >
       <BlockRenderer blocks={data.page.layout} />
     </SiteFrame>
   )
 }
-

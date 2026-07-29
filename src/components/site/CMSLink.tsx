@@ -7,24 +7,27 @@ type CMSLinkProps = {
   href: string
   newTab?: boolean
   showExternalIndicator?: boolean
-} & Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'aria-label'>
+} & Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'aria-current' | 'aria-label' | 'onClick'>
 
 export function CMSLink({
+  'aria-current': ariaCurrent,
   'aria-label': ariaLabel,
   children,
   className,
   href,
   newTab = false,
+  onClick,
   showExternalIndicator = false,
 }: CMSLinkProps) {
-  const external = /^https?:\/\//.test(href)
-  const target = newTab || external ? '_blank' : undefined
+  const target = newTab ? '_blank' : undefined
 
   return (
     <Link
+      aria-current={ariaCurrent}
       aria-label={ariaLabel}
       className={className}
       href={href}
+      onClick={onClick}
       rel={target ? 'noreferrer' : undefined}
       target={target}
     >

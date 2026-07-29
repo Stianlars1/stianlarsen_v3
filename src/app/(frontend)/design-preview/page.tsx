@@ -27,9 +27,9 @@ export default function DesignPreviewPage() {
       footer={previewFooter}
       navigation={previewNavigation}
       settings={previewSettings}
+      showIdentity
     >
       <BlockRenderer blocks={previewPage.layout} />
     </SiteFrame>
   )
 }
-
