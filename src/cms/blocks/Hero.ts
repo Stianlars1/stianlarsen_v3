@@ -1,0 +1,37 @@
+import type { Block } from 'payload'
+
+import { linkField } from '@/cms/fields/link'
+import { sectionSettings } from '@/cms/fields/sectionSettings'
+
+export const HeroBlock: Block = {
+  slug: 'hero',
+  labels: {
+    singular: 'Hero and identity',
+    plural: 'Hero and identity',
+  },
+  fields: [
+    {
+      name: 'headline',
+      type: 'textarea',
+      required: true,
+    },
+    {
+      name: 'body',
+      type: 'richText',
+    },
+    {
+      name: 'showIdentity',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Show the identity panel',
+    },
+    {
+      name: 'actions',
+      type: 'array',
+      maxRows: 2,
+      fields: [linkField({ required: true })],
+    },
+    sectionSettings(),
+  ],
+}
+
