@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="title desc" data-preview="graphic-transition">
+  <title id="title">Graphic transition block preview</title>
+  <desc id="desc">A restrained clipped plate creates one transition between a light section and a dark section.</desc>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".65" fill="#fff" opacity=".12"/>
+    </pattern>
+    <clipPath id="light-plate">
+      <path d="M0 0h320v83h-35l-13 13H48L35 83H0Z"/>
+    </clipPath>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="#171717"/>
+  <rect x=".5" y=".5" width="319" height="179" rx="13.5" fill="none" stroke="#3d3d3b"/>
+
+  <g clip-path="url(#light-plate)">
+    <rect width="320" height="98" fill="#f6f6f5"/>
+    <path d="M24 28h74l16 16h72l18-18h91" fill="none" stroke="#d0d0cd"/>
+    <path d="M24 55h42l12 12h44" fill="none" stroke="#e1e1df"/>
+    <circle cx="114" cy="44" r="3.5" fill="#fff" stroke="#9b9b97"/>
+    <circle cx="204" cy="26" r="2.5" fill="#111"/>
+  </g>
+
+  <path d="M0 83h35l13 13h224l13-13h35" fill="none" stroke="#8c8c88"/>
+  <rect y="97" width="320" height="83" fill="url(#dots)"/>
+  <path d="M42 142h61l17-17h42" fill="none" stroke="#444441"/>
+  <path d="M162 125h55l14 14h47" fill="none" stroke="#f0f0ee"/>
+  <circle cx="162" cy="125" r="5" fill="#171717" stroke="#f0f0ee"/>
+  <circle cx="278" cy="139" r="3" fill="#f0f0ee"/>
+</svg>

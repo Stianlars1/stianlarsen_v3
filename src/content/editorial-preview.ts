@@ -177,6 +177,10 @@ export const previewFooter = {
   id: 1,
   introduction: 'Full stack developer and product maker in Norway.',
   legalText: null,
+  presentation: {
+    graphic: 'identitySignal',
+    surface: 'dark',
+  },
 } as Footer
 
 export const previewPage = {
@@ -192,6 +196,13 @@ export const previewPage = {
         'I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
       ),
       headline: "I'm Stian, a full stack developer and product maker in Norway.",
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [],
+        variant: 'originSystem',
+      },
       id: 'preview-hero',
       settings: {
         anchor: 'about',
@@ -405,8 +416,18 @@ export const previewPage = {
     },
     {
       blockType: 'openSourceProjects',
+      archiveLink: {
+        label: 'Browse all 13 packages on npm',
+        newTab: true,
+        type: 'custom',
+        url: 'https://www.npmjs.com/~stianlarsen',
+      },
       heading: 'Open source',
       id: 'preview-open-source',
+      initialVisible: 5,
+      introduction: richText(
+        'Public packages for interface work, developer tooling, Payload and product infrastructure.',
+      ),
       items: [
         {
           id: 'payload-img-convert',
@@ -444,12 +465,110 @@ export const previewPage = {
           ],
           name: '@stianlarsen/copy-to-clipboard',
         },
+        {
+          id: 'border-beam',
+          links: [
+            {
+              id: 'border-beam-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/border-beam',
+            },
+          ],
+          name: '@stianlarsen/border-beam',
+        },
+        {
+          id: 'meteors',
+          links: [
+            {
+              id: 'meteors-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/meteors',
+            },
+          ],
+          name: '@stianlarsen/meteors',
+        },
+        {
+          id: 'react-code-preview',
+          links: [
+            {
+              id: 'react-code-preview-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/react-code-preview',
+            },
+          ],
+          name: '@stianlarsen/react-code-preview',
+        },
+        {
+          id: 'react-fade-effects',
+          links: [
+            {
+              id: 'react-fade-effects-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/react-fade-effects',
+            },
+          ],
+          name: '@stianlarsen/react-fade-effects',
+        },
+        {
+          id: 'react-light-beam',
+          links: [
+            {
+              id: 'react-light-beam-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/react-light-beam',
+            },
+          ],
+          name: '@stianlarsen/react-light-beam',
+        },
+        {
+          id: 'react-package-paster',
+          links: [
+            {
+              id: 'react-package-paster-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/react-package-paster',
+            },
+          ],
+          name: '@stianlarsen/react-package-paster',
+        },
+        {
+          id: 'react-ui-kit',
+          links: [
+            {
+              id: 'react-ui-kit-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/@stianlarsen/react-ui-kit',
+            },
+          ],
+          name: '@stianlarsen/react-ui-kit',
+        },
+        {
+          id: 'react-gradient-animation',
+          links: [
+            {
+              id: 'react-gradient-animation-link',
+              label: 'Package',
+              newTab: true,
+              url: 'https://www.npmjs.com/package/react-gradient-animation',
+            },
+          ],
+          name: 'react-gradient-animation',
+        },
       ],
       settings: {
         spacing: 'regular',
         surface: 'default',
         width: 'wide',
       },
+      showAllLabel: 'Show all packages',
+      showLessLabel: 'Show fewer packages',
     },
     {
       actions: [
@@ -474,6 +593,12 @@ export const previewPage = {
       },
     },
   ],
+  meta: {
+    description:
+      'Stian Larsen is a full stack developer and product maker in Norway, working across design, frontend and backend engineering.',
+    noIndex: false,
+    title: 'Home',
+  },
   slug: 'home',
   title: 'Home',
   updatedAt: '2026-07-29T00:00:00.000Z',
@@ -566,7 +691,29 @@ export const previewAboutPage = publishedPage({
   layout: [
     {
       ...pageHero('about', false),
-      body: undefined,
+      body: richText(
+        'Today I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
+      ),
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [],
+        variant: 'identityContours',
+      },
+      headline: 'My journey into technology began with curiosity.',
+    },
+    {
+      blockType: 'mediaBlock',
+      caption: 'Stian Larsen - full stack developer and product maker in Norway.',
+      id: 'about-portrait',
+      media: portrait,
+      presentation: 'portrait',
+      settings: {
+        spacing: 'compact',
+        surface: 'default',
+        width: 'narrow',
+      },
     },
     {
       blockType: 'richTextIntroduction',
@@ -602,7 +749,17 @@ export const previewWorkPage = publishedPage({
     {
       actions: [],
       blockType: 'hero',
-      headline: 'Work',
+      body: richText(
+        'Selected products, native apps and developer tools from my work across design and engineering.',
+      ),
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [],
+        variant: 'workArchive',
+      },
+      headline: 'Work across products, apps and open source.',
       id: 'work-hero',
       settings: {
         spacing: 'generous',
@@ -611,11 +768,75 @@ export const previewWorkPage = publishedPage({
       },
       showIdentity: false,
     },
+    {
+      blockType: 'featureShowcase',
+      cards: [
+        {
+          description: 'Web products shaped across design, frontend and backend engineering.',
+          id: 'work-products',
+          scene: 'productFlow',
+          title: 'Products',
+          tokens: [],
+        },
+        {
+          description: 'Native tools built for focused desktop workflows.',
+          id: 'work-macos',
+          scene: 'macOSStage',
+          title: 'macOS apps',
+          tokens: [
+            { icon: stationIcon, id: 'work-macos-station', label: 'Station' },
+            { icon: frameSnapperIcon, id: 'work-macos-framesnapper', label: 'FrameSnapper' },
+            { icon: dotViewerIcon, id: 'work-macos-dotviewer', label: 'dotViewer' },
+          ],
+        },
+        {
+          description: 'Packages, skills and developer tools shared through GitHub and npm.',
+          id: 'work-open-source',
+          link: {
+            label: 'Browse npm packages',
+            newTab: true,
+            type: 'custom',
+            url: 'https://www.npmjs.com/~stianlarsen',
+          },
+          scene: 'resourceHub',
+          title: 'Open source',
+          tokens: [{ id: 'work-open-source-npm', label: 'npm' }],
+        },
+      ],
+      graphic: {
+        intensity: 'quiet',
+        motion: 'interaction',
+        tone: 'dark',
+        variant: 'productFlow',
+      },
+      heading: 'How the work takes shape.',
+      id: 'work-feature-showcase',
+      introduction: richText(
+        'Three connected parts of my work, each with its own craft and delivery path.',
+      ),
+      settings: {
+        spacing: 'regular',
+        surface: 'default',
+        width: 'wide',
+      },
+    },
+    {
+      blockType: 'graphicTransition',
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        variant: 'inkToLight',
+      },
+      id: 'work-graphic-transition',
+    },
     cloneBlockForPage(homeBlock('selectedWork'), 'work'),
     cloneBlockForPage(homeBlock('openSourceProjects'), 'work'),
     cloneBlockForPage(homeBlock('contactCallToAction'), 'work'),
   ],
   meta: {
+    description:
+      'Selected products, native macOS applications and open-source developer tools by Stian Larsen.',
     noIndex: false,
     title: 'Work',
   },
@@ -629,7 +850,19 @@ export const previewAppsPage = publishedPage({
     {
       actions: [],
       blockType: 'hero',
-      headline: 'macOS applications',
+      body: richText('A selection of native macOS applications built around focused workflows.'),
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [
+          { icon: stationIcon, id: 'apps-hero-station', label: 'Station' },
+          { icon: frameSnapperIcon, id: 'apps-hero-framesnapper', label: 'FrameSnapper' },
+          { icon: dotViewerIcon, id: 'apps-hero-dotviewer', label: 'dotViewer' },
+        ],
+        variant: 'appWindows',
+      },
+      headline: 'Native macOS applications.',
       id: 'apps-hero',
       settings: {
         spacing: 'generous',
@@ -642,6 +875,7 @@ export const previewAppsPage = publishedPage({
     cloneBlockForPage(homeBlock('contactCallToAction'), 'apps'),
   ],
   meta: {
+    description: 'Native macOS applications built by Stian Larsen for focused workflows.',
     noIndex: false,
     title: 'Apps',
   },
@@ -666,6 +900,13 @@ export const previewContactPage = publishedPage({
       ],
       blockType: 'hero',
       body: richText('Have a project in mind or want to say hello?'),
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [],
+        variant: 'contactSignal',
+      },
       headline: "Let's talk.",
       id: 'contact-hero',
       settings: {
@@ -693,6 +934,13 @@ export const previewResourcesPage = publishedPage({
       description:
         'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
       eyebrow: 'Developer tools',
+      graphic: {
+        intensity: 'quiet',
+        motion: 'once',
+        tone: 'dark',
+        tokens: [{ id: 'resources-hero-npm', label: 'npm' }],
+        variant: 'resourceRegistry',
+      },
       id: 'resources-hero',
       settings: {
         spacing: 'generous',

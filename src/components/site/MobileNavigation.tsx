@@ -94,7 +94,10 @@ export function MobileNavigation({ children }: { children: ReactNode }) {
         ref={triggerRef}
         type="button"
       >
-        Menu
+        <span aria-hidden="true" className="mobile-navigation-icon">
+          <span />
+          <span />
+        </span>
       </button>
       <nav
         aria-hidden={!isOpen}

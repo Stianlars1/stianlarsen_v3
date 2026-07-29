@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import './styles.css'
 import './resources.css'
+import './graphics.css'
 
 const geistSans = localFont({
   display: 'swap',
@@ -27,7 +28,6 @@ const publicURL =
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicURL),
-  description: 'The portfolio of Stian Larsen, a full stack developer and product maker in Norway.',
   title: {
     default: 'Stian Larsen',
     template: '%s - Stian Larsen',

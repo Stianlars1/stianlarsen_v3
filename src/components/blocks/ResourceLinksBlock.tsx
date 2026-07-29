@@ -71,7 +71,7 @@ export function ResourceLinksBlock({ block }: { block: BlockOf<'resourceLinks'> 
                 </span>
               </span>
               <span className="resource-links-category">{link.category}</span>
-              <ResourceActionArrow href={link.url} newTab={link.newTab} />
+              <ResourceActionArrow />
             </CMSLink>
 
             {link.command ? (
@@ -96,7 +96,7 @@ export function ResourceLinksBlock({ block }: { block: BlockOf<'resourceLinks'> 
               newTab={Boolean(block.footer.newTab)}
             >
               {block.footer.label}
-              <ResourceActionArrow href={block.footer.url} newTab={block.footer.newTab} />
+              <ResourceActionArrow />
             </CMSLink>
           ) : null}
           {block.footer.textAfter ? <span>{block.footer.textAfter}</span> : null}

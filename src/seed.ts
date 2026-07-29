@@ -10,6 +10,7 @@ import type { Media, Page } from '@/payload-types'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const forceSeed = process.env.PORTFOLIO_SEED_FORCE === 'true'
+const forceFooterPresentation = process.env.PORTFOLIO_SEED_FORCE_FOOTER_PRESENTATION === 'true'
 const forcePageSlugs = new Set(
   (process.env.PORTFOLIO_SEED_FORCE_PAGES ?? '')
     .split(',')
@@ -152,6 +153,24 @@ const requireMediaID = (
   return id
 }
 
+const resolveGraphicTokens = <
+  T extends
+    | {
+        icon?: Media | Media['id'] | null
+        id?: null | string
+        label: string
+      }[]
+    | null
+    | undefined,
+>(
+  tokens: T,
+  mediaByFilename: Map<string, Media['id']>,
+) =>
+  tokens?.map((token) => ({
+    ...token,
+    icon: resolveMediaID(token.icon, mediaByFilename),
+  })) ?? []
+
 const createPageData = (sourcePage: Page, mediaByFilename: Map<string, Media['id']>) => {
   const page = structuredClone(sourcePage)
   const data = withoutDocumentFields(page)
@@ -164,6 +183,33 @@ const createPageData = (sourcePage: Page, mediaByFilename: Map<string, Media['id
           ...block,
           iconOnDark: requireMediaID(block.iconOnDark, mediaByFilename, 'iconOnDark'),
           iconOnLight: requireMediaID(block.iconOnLight, mediaByFilename, 'iconOnLight'),
+        }
+      }
+
+      if (block.blockType === 'mediaBlock') {
+        return {
+          ...block,
+          media: requireMediaID(block.media, mediaByFilename, 'media'),
+        }
+      }
+
+      if (block.blockType === 'featureShowcase') {
+        return {
+          ...block,
+          cards: block.cards.map((card) => ({
+            ...card,
+            tokens: resolveGraphicTokens(card.tokens, mediaByFilename),
+          })),
+        }
+      }
+
+      if (block.blockType === 'hero' || block.blockType === 'resourceHero') {
+        return {
+          ...block,
+          graphic: {
+            ...block.graphic,
+            tokens: resolveGraphicTokens(block.graphic.tokens, mediaByFilename),
+          },
         }
       }
 
@@ -377,8 +423,9 @@ export const script = async (config: SanitizedConfig) => {
   const shouldUpdateFooterCopy = forceSeed || !hasEditorialFooterCopy || hasLegacyFooterCopy
   const shouldUpdateFooterGroups =
     forceSeed || (currentFooter.groups?.length ?? 0) === 0 || hasLegacyFooter
+  const shouldUpdateFooterPresentation = forceSeed || forceFooterPresentation
 
-  if (shouldUpdateFooterCopy || shouldUpdateFooterGroups) {
+  if (shouldUpdateFooterCopy || shouldUpdateFooterGroups || shouldUpdateFooterPresentation) {
     const seededFooter = withoutDocumentFields(structuredClone(previewFooter))
     const seededGroups = [
       {
@@ -405,6 +452,9 @@ export const script = async (config: SanitizedConfig) => {
           : currentFooter.introduction,
         legalText: shouldUpdateFooterCopy ? seededFooter.legalText : currentFooter.legalText,
         groups: shouldUpdateFooterGroups ? seededGroups : currentFooter.groups,
+        presentation: shouldUpdateFooterPresentation
+          ? seededFooter.presentation
+          : currentFooter.presentation,
       },
     })
   } else {

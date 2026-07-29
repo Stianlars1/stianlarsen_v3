@@ -21,7 +21,7 @@ export function MacOSApplicationsBlock({ block }: { block: BlockOf<'macOSApplica
             <>
               {icon ? (
                 <Image
-                  alt={icon.alt}
+                  alt=""
                   className="app-icon"
                   height={64}
                   src={resolveMediaSource(icon)}

@@ -1,6 +1,6 @@
 import type { Block } from 'payload'
 
-import { simpleLinkFields } from '@/cms/fields/link'
+import { linkField, simpleLinkFields } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const OpenSourceProjectsBlock: Block = {
@@ -16,6 +16,10 @@ export const OpenSourceProjectsBlock: Block = {
       type: 'text',
       defaultValue: 'Open source',
       required: true,
+    },
+    {
+      name: 'introduction',
+      type: 'richText',
     },
     {
       name: 'items',
@@ -39,6 +43,28 @@ export const OpenSourceProjectsBlock: Block = {
         },
       ],
     },
+    {
+      name: 'initialVisible',
+      type: 'number',
+      defaultValue: 5,
+      label: 'Items visible before expansion',
+      min: 3,
+      max: 12,
+      required: true,
+    },
+    {
+      name: 'showAllLabel',
+      type: 'text',
+      defaultValue: 'Show all packages',
+      required: true,
+    },
+    {
+      name: 'showLessLabel',
+      type: 'text',
+      defaultValue: 'Show fewer packages',
+      required: true,
+    },
+    linkField({ label: 'Optional archive link', name: 'archiveLink' }),
     sectionSettings(),
   ],
 }

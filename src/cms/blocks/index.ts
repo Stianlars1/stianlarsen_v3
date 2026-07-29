@@ -3,6 +3,8 @@ import type { Block } from 'payload'
 import { ContactCallToActionBlock } from './ContactCallToAction'
 import { ExperienceTimelineBlock } from './ExperienceTimeline'
 import { FeaturedResourceBlock } from './FeaturedResource'
+import { FeatureShowcaseBlock } from './FeatureShowcase'
+import { GraphicTransitionBlock } from './GraphicTransition'
 import { HeroBlock } from './Hero'
 import { LinkListBlock } from './LinkList'
 import { MacOSApplicationsBlock } from './MacOSApplications'
@@ -19,6 +21,8 @@ import { TodayBlock } from './Today'
 export const pageBlocks: Block[] = [
   HeroBlock,
   ResourceHeroBlock,
+  FeatureShowcaseBlock,
+  GraphicTransitionBlock,
   RichTextIntroductionBlock,
   TodayBlock,
   LinkListBlock,

@@ -43,6 +43,36 @@ export const Footer: GlobalConfig = {
         description: 'Optional compact closing line.',
       },
     },
+    {
+      name: 'presentation',
+      type: 'group',
+      label: 'Presentation',
+      admin: {
+        description: 'Choose the footer surface and its restrained graphic treatment.',
+      },
+      fields: [
+        {
+          name: 'surface',
+          type: 'select',
+          defaultValue: 'auto',
+          options: [
+            { label: 'Automatic', value: 'auto' },
+            { label: 'Light', value: 'light' },
+            { label: 'Dark', value: 'dark' },
+          ],
+          required: true,
+        },
+        {
+          name: 'graphic',
+          type: 'select',
+          defaultValue: 'none',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Identity signal', value: 'identitySignal' },
+          ],
+          required: true,
+        },
+      ],
+    },
   ],
 }
-

@@ -5,6 +5,8 @@ import { sectionSettings } from '@/cms/fields/sectionSettings'
 export const MediaBlock: Block = {
   dbName: 'media_block',
   slug: 'mediaBlock',
+  imageAltText: 'Media block preview',
+  imageURL: '/block-thumbnails/media.svg',
   labels: {
     singular: 'Media',
     plural: 'Media blocks',

@@ -1,6 +1,8 @@
 import { ContactCallToActionBlock } from './ContactCallToActionBlock'
 import { ExperienceTimelineBlock } from './ExperienceTimelineBlock'
+import { FeatureShowcaseBlock } from './FeatureShowcaseBlock'
 import { FeaturedResourceBlock } from './FeaturedResourceBlock'
+import { GraphicTransitionBlock } from './GraphicTransitionBlock'
 import { HeroBlock } from './HeroBlock'
 import { LinkListBlock } from './LinkListBlock'
 import { MacOSApplicationsBlock } from './MacOSApplicationsBlock'
@@ -22,6 +24,10 @@ export function BlockRenderer({ blocks }: { blocks: PageBlock[] }) {
         return <HeroBlock block={block} key={block.id ?? block.blockType} />
       case 'resourceHero':
         return <ResourceHeroBlock block={block} key={block.id ?? block.blockType} />
+      case 'featureShowcase':
+        return <FeatureShowcaseBlock block={block} key={block.id ?? block.blockType} />
+      case 'graphicTransition':
+        return <GraphicTransitionBlock block={block} key={block.id ?? block.blockType} />
       case 'richTextIntroduction':
         return <RichTextIntroductionBlock block={block} key={block.id ?? block.blockType} />
       case 'today':

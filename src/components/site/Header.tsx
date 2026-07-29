@@ -96,7 +96,12 @@ export function Header({ navigation, settings }: HeaderProps) {
     <header className="site-header">
       <div className="site-header-inner">
         <CMSLink className="site-brand" href="/">
-          {settings.siteName}
+          <span aria-hidden="true" className="site-brand-mark">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>{settings.siteName}</span>
         </CMSLink>
         <nav aria-label="Primary navigation" className="desktop-navigation">
           <ul>

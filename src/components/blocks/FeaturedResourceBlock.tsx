@@ -44,7 +44,7 @@ export function FeaturedResourceBlock({ block }: { block: BlockOf<'featuredResou
                     newTab={Boolean(link.newTab)}
                   >
                     {link.label}
-                    <ResourceActionArrow href={link.url} newTab={link.newTab} />
+                    <ResourceActionArrow />
                   </CMSLink>
                 </li>
               ))}

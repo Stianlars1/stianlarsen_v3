@@ -240,6 +240,41 @@ export interface Page {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Choose a page-relevant hero illustration or leave the hero unadorned.
+         */
+        graphic: {
+          variant:
+            | 'none'
+            | 'originSystem'
+            | 'workArchive'
+            | 'appWindows'
+            | 'resourceRegistry'
+            | 'identityContours'
+            | 'contactSignal';
+          tone: 'auto' | 'light' | 'dark';
+          /**
+           * Play once is subtle and respects reduced-motion preferences.
+           */
+          motion: 'static' | 'once';
+          intensity: 'quiet' | 'balanced';
+          /**
+           * Optional real project identities used by application and resource illustrations.
+           */
+          tokens?:
+            | {
+                /**
+                 * Short accessible label such as Station or npm.
+                 */
+                label: string;
+                /**
+                 * Optional real product or project icon.
+                 */
+                icon?: (number | null) | Media;
+                id?: string | null;
+              }[]
+            | null;
+        };
         settings?: {
           /**
            * Optional in-page anchor. Use lowercase words separated by hyphens.
@@ -257,6 +292,41 @@ export interface Page {
         eyebrow?: string | null;
         title: string;
         description?: string | null;
+        /**
+         * Choose a curated illustration that supports the resource page.
+         */
+        graphic: {
+          variant:
+            | 'none'
+            | 'originSystem'
+            | 'workArchive'
+            | 'appWindows'
+            | 'resourceRegistry'
+            | 'identityContours'
+            | 'contactSignal';
+          tone: 'auto' | 'light' | 'dark';
+          /**
+           * Play once is subtle and respects reduced-motion preferences.
+           */
+          motion: 'static' | 'once';
+          intensity: 'quiet' | 'balanced';
+          /**
+           * Optional real project identities used by application and resource illustrations.
+           */
+          tokens?:
+            | {
+                /**
+                 * Short accessible label such as Station or npm.
+                 */
+                label: string;
+                /**
+                 * Optional real product or project icon.
+                 */
+                icon?: (number | null) | Media;
+                id?: string | null;
+              }[]
+            | null;
+        };
         settings?: {
           /**
            * Optional in-page anchor. Use lowercase words separated by hyphens.
@@ -269,6 +339,104 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'resourceHero';
+      }
+    | {
+        heading?: string | null;
+        introduction?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Set the shared tone, motion and intensity for the card scenes below.
+         */
+        graphic: {
+          variant: 'productFlow' | 'macOSStage' | 'resourceHub' | 'identityPath' | 'contactChannel';
+          tone: 'auto' | 'light' | 'dark';
+          /**
+           * Interaction responds to hover and keyboard focus when the card has a link.
+           */
+          motion: 'static' | 'once' | 'interaction';
+          intensity: 'quiet' | 'balanced';
+        };
+        /**
+         * Use two or three concise cards that the scene can reinforce.
+         */
+        cards: {
+          title: string;
+          description?: string | null;
+          scene: 'productFlow' | 'macOSStage' | 'resourceHub' | 'identityPath' | 'contactChannel';
+          /**
+           * Optional app, package or project identities used inside this scene.
+           */
+          tokens?:
+            | {
+                /**
+                 * Short accessible label such as Station or npm.
+                 */
+                label: string;
+                /**
+                 * Optional real product or project icon.
+                 */
+                icon?: (number | null) | Media;
+                id?: string | null;
+              }[]
+            | null;
+          link?: {
+            type?: ('page' | 'custom') | null;
+            label?: string | null;
+            page?: (number | null) | Page;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
+          id?: string | null;
+        }[];
+        link?: {
+          type?: ('page' | 'custom') | null;
+          label?: string | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        settings?: {
+          /**
+           * Optional in-page anchor. Use lowercase words separated by hyphens.
+           */
+          anchor?: string | null;
+          width?: ('narrow' | 'content' | 'wide') | null;
+          surface?: ('default' | 'subtle' | 'inverse') | null;
+          spacing?: ('compact' | 'regular' | 'generous') | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'featureShowcase';
+      }
+    | {
+        /**
+         * Create one controlled visual transition between adjacent sections.
+         */
+        graphic: {
+          variant: 'lightToInk' | 'inkToLight' | 'quietFold';
+          tone: 'auto' | 'light' | 'dark';
+          /**
+           * Play once is subtle and respects reduced-motion preferences.
+           */
+          motion: 'static' | 'once';
+          intensity: 'quiet' | 'balanced';
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'graphicTransition';
       }
     | {
         heading?: string | null;
@@ -700,6 +868,21 @@ export interface Page {
       }
     | {
         heading: string;
+        introduction?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
         items?:
           | {
               name: string;
@@ -715,6 +898,16 @@ export interface Page {
               id?: string | null;
             }[]
           | null;
+        initialVisible: number;
+        showAllLabel: string;
+        showLessLabel: string;
+        archiveLink?: {
+          type?: ('page' | 'custom') | null;
+          label?: string | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
         settings?: {
           /**
            * Optional in-page anchor. Use lowercase words separated by hyphens.
@@ -1069,6 +1262,21 @@ export interface PagesSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              graphic?:
+                | T
+                | {
+                    variant?: T;
+                    tone?: T;
+                    motion?: T;
+                    intensity?: T;
+                    tokens?:
+                      | T
+                      | {
+                          label?: T;
+                          icon?: T;
+                          id?: T;
+                        };
+                  };
               settings?:
                 | T
                 | {
@@ -1086,6 +1294,21 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               description?: T;
+              graphic?:
+                | T
+                | {
+                    variant?: T;
+                    tone?: T;
+                    motion?: T;
+                    intensity?: T;
+                    tokens?:
+                      | T
+                      | {
+                          label?: T;
+                          icon?: T;
+                          id?: T;
+                        };
+                  };
               settings?:
                 | T
                 | {
@@ -1093,6 +1316,77 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     surface?: T;
                     spacing?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        featureShowcase?:
+          | T
+          | {
+              heading?: T;
+              introduction?: T;
+              graphic?:
+                | T
+                | {
+                    variant?: T;
+                    tone?: T;
+                    motion?: T;
+                    intensity?: T;
+                  };
+              cards?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    scene?: T;
+                    tokens?:
+                      | T
+                      | {
+                          label?: T;
+                          icon?: T;
+                          id?: T;
+                        };
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          label?: T;
+                          page?: T;
+                          url?: T;
+                          newTab?: T;
+                        };
+                    id?: T;
+                  };
+              link?:
+                | T
+                | {
+                    type?: T;
+                    label?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              settings?:
+                | T
+                | {
+                    anchor?: T;
+                    width?: T;
+                    surface?: T;
+                    spacing?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        graphicTransition?:
+          | T
+          | {
+              graphic?:
+                | T
+                | {
+                    variant?: T;
+                    tone?: T;
+                    motion?: T;
+                    intensity?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1416,6 +1710,7 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               heading?: T;
+              introduction?: T;
               items?:
                 | T
                 | {
@@ -1430,6 +1725,18 @@ export interface PagesSelect<T extends boolean = true> {
                           id?: T;
                         };
                     id?: T;
+                  };
+              initialVisible?: T;
+              showAllLabel?: T;
+              showLessLabel?: T;
+              archiveLink?:
+                | T
+                | {
+                    type?: T;
+                    label?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
                   };
               settings?:
                 | T
@@ -1669,6 +1976,13 @@ export interface Footer {
    * Optional compact closing line.
    */
   legalText?: string | null;
+  /**
+   * Choose the footer surface and its restrained graphic treatment.
+   */
+  presentation: {
+    surface: 'auto' | 'light' | 'dark';
+    graphic: 'none' | 'identitySignal';
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1771,6 +2085,12 @@ export interface FooterSelect<T extends boolean = true> {
         id?: T;
       };
   legalText?: T;
+  presentation?:
+    | T
+    | {
+        surface?: T;
+        graphic?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

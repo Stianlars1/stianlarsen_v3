@@ -1,43 +1,35 @@
 import { CMSLink } from '@/components/site/CMSLink'
+import { resolveCMSLink } from '@/lib/cms/links'
 
+import { ProgressiveOpenSourceList } from './ProgressiveOpenSourceList'
+import { RichTextContent } from './RichTextContent'
 import { Section } from './Section'
 import type { BlockOf } from './types'
 
 export function OpenSourceProjectsBlock({ block }: { block: BlockOf<'openSourceProjects'> }) {
+  const archiveLink = resolveCMSLink(block.archiveLink)
+  const items = block.items ?? []
+
   return (
     <Section settings={block.settings}>
       <h2>{block.heading}</h2>
-      <ul className="open-source-list">
-        {block.items?.map((item) => (
-          <li className="open-source-row" key={item.id ?? item.name}>
-            <span aria-hidden="true" className="package-icon">
-              <svg fill="none" viewBox="0 0 20 20">
-                <path d="m7 6-4 4 4 4M13 6l4 4-4 4M11.5 3.5l-3 13" />
-              </svg>
-            </span>
-            <div className="open-source-copy">
-              <div className="open-source-heading">
-                <h3>{item.name}</h3>
-                {item.links?.length ? (
-                  <div className="row-actions">
-                    {item.links.map((link) => (
-                      <CMSLink
-                        href={link.url}
-                        key={link.id ?? link.url}
-                        newTab={Boolean(link.newTab)}
-                        showExternalIndicator
-                      >
-                        {link.label}
-                      </CMSLink>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-              {item.summary ? <p>{item.summary}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <RichTextContent className="open-source-introduction" data={block.introduction} />
+      <ProgressiveOpenSourceList
+        initialVisible={block.initialVisible ?? 5}
+        items={items}
+        showAllLabel={block.showAllLabel ?? 'Show all packages'}
+        showLessLabel={block.showLessLabel ?? 'Show fewer packages'}
+      />
+      {archiveLink ? (
+        <CMSLink
+          className="text-action open-source-archive-link"
+          href={archiveLink.href}
+          newTab={archiveLink.newTab}
+          showExternalIndicator
+        >
+          {archiveLink.label}
+        </CMSLink>
+      ) : null}
     </Section>
   )
 }
