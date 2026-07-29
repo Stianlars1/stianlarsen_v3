@@ -8,3 +8,20 @@ export const resolveMedia = (value?: Media | number | null) => {
   return value
 }
 
+export const resolveMediaSource = (media: Media) => {
+  if (!media.url) {
+    return ''
+  }
+
+  try {
+    const url = new URL(media.url)
+
+    if (url.pathname.startsWith('/api/media/file/')) {
+      return `${url.pathname}${url.search}`
+    }
+  } catch {
+    return media.url
+  }
+
+  return media.url
+}

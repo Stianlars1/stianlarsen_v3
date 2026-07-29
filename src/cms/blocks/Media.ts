@@ -3,6 +3,7 @@ import type { Block } from 'payload'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const MediaBlock: Block = {
+  dbName: 'media_block',
   slug: 'mediaBlock',
   labels: {
     singular: 'Media',
@@ -32,4 +33,3 @@ export const MediaBlock: Block = {
     sectionSettings(),
   ],
 }
-

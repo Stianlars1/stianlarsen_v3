@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const LinkListBlock: Block = {
+  dbName: 'links',
   slug: 'linkList',
   labels: {
     singular: 'Link list',
@@ -43,4 +44,3 @@ export const LinkListBlock: Block = {
     sectionSettings(),
   ],
 }
-

@@ -4,6 +4,7 @@ import { simpleLinkFields } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const OpenSourceProjectsBlock: Block = {
+  dbName: 'oss',
   slug: 'openSourceProjects',
   labels: {
     singular: 'Open source projects',
@@ -41,4 +42,3 @@ export const OpenSourceProjectsBlock: Block = {
     sectionSettings(),
   ],
 }
-

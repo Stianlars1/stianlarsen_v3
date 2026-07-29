@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const HeroBlock: Block = {
+  dbName: 'hero',
   slug: 'hero',
   labels: {
     singular: 'Hero and identity',
@@ -34,4 +35,3 @@ export const HeroBlock: Block = {
     sectionSettings(),
   ],
 }
-

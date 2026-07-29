@@ -12,7 +12,11 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "migrate:create": "payload migrate:create",
-    "migrate": "payload migrate"
+    "migrate": "payload migrate",
+    "migrate:status": "payload migrate:status",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "seed": "pnpm payload seed",
+    "vercel-build": "pnpm migrate && pnpm build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.86.0",

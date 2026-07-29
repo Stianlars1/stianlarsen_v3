@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const ExperienceTimelineBlock: Block = {
+  dbName: 'experience',
   slug: 'experienceTimeline',
   labels: {
     singular: 'Experience timeline',
@@ -48,4 +49,3 @@ export const ExperienceTimelineBlock: Block = {
     sectionSettings(),
   ],
 }
-

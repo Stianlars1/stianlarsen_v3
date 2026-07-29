@@ -2,6 +2,7 @@
 .env*
 !.env.example
 .idea
+.playwright-mcp
 .next
 .payload
 .vercel

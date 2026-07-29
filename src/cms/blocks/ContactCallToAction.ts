@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const ContactCallToActionBlock: Block = {
+  dbName: 'contact',
   slug: 'contactCallToAction',
   labels: {
     singular: 'Contact and call to action',
@@ -28,4 +29,3 @@ export const ContactCallToActionBlock: Block = {
     sectionSettings(),
   ],
 }
-

@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const ProjectListBlock: Block = {
+  dbName: 'projects',
   slug: 'projectList',
   labels: {
     singular: 'Compact project list',
@@ -39,4 +40,3 @@ export const ProjectListBlock: Block = {
     sectionSettings(),
   ],
 }
-

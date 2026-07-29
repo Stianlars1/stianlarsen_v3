@@ -31,6 +31,12 @@ export default buildConfig({
     },
     user: Users.slug,
   },
+  bin: [
+    {
+      key: 'seed',
+      scriptPath: path.resolve(dirname, 'seed.ts'),
+    },
+  ],
   collections: [Users, Media, Pages],
   db: postgresAdapter({
     pool: {
@@ -41,16 +47,16 @@ export default buildConfig({
   editor: lexicalEditor(),
   globals: [SiteSettings, Navigation, Footer],
   plugins: [
-    ...(process.env.BLOB_READ_WRITE_TOKEN
-      ? [
-          vercelBlobStorage({
-            collections: {
-              media: true,
-            },
-            token: process.env.BLOB_READ_WRITE_TOKEN,
-          }),
-        ]
-      : []),
+    vercelBlobStorage({
+      alwaysInsertFields: true,
+      collections: {
+        media: {
+          prefix: '',
+        },
+      },
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
   ],
   secret: process.env.PAYLOAD_SECRET || '',
   serverURL,
@@ -59,4 +65,3 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
 })
-

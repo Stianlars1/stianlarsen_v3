@@ -2,17 +2,13 @@ import Image from 'next/image'
 
 import { CMSLink } from '@/components/site/CMSLink'
 import { resolveCMSLink } from '@/lib/cms/links'
-import { resolveMedia } from '@/lib/cms/media'
+import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
 
 import { RichTextContent } from './RichTextContent'
 import { Section } from './Section'
 import type { BlockOf } from './types'
 
-export function MacOSApplicationsBlock({
-  block,
-}: {
-  block: BlockOf<'macOSApplications'>
-}) {
+export function MacOSApplicationsBlock({ block }: { block: BlockOf<'macOSApplications'> }) {
   return (
     <Section settings={block.settings}>
       <h2>{block.heading}</h2>
@@ -28,7 +24,7 @@ export function MacOSApplicationsBlock({
                   alt={icon.alt}
                   className="app-icon"
                   height={64}
-                  src={icon.url ?? ''}
+                  src={resolveMediaSource(icon)}
                   width={64}
                 />
               ) : null}
@@ -55,4 +51,3 @@ export function MacOSApplicationsBlock({
     </Section>
   )
 }
-

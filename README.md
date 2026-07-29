@@ -24,8 +24,10 @@ Do not commit `.env`.
 - `pnpm generate:importmap` - regenerate the Payload admin import map
 - `pnpm migrate:create` - create a PostgreSQL migration
 - `pnpm migrate` - apply pending PostgreSQL migrations
+- `pnpm migrate:status` - inspect applied and pending PostgreSQL migrations
+- `pnpm seed` - idempotently seed confirmed portfolio content and media
+- `pnpm vercel-build` - apply pending migrations and build for Vercel
 
 The database adapter is configured with schema push disabled. Schema changes
 must go through migrations so the same database configuration can be used
 safely in local and production environments.
-

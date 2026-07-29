@@ -1,7 +1,7 @@
 import Image from 'next/image'
 
 import { CMSLink } from '@/components/site/CMSLink'
-import { resolveMedia } from '@/lib/cms/media'
+import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
 import type { SiteSetting } from '@/payload-types'
 
 export function IdentityPanel({ settings }: { settings: SiteSetting }) {
@@ -16,7 +16,7 @@ export function IdentityPanel({ settings }: { settings: SiteSetting }) {
             className="identity-portrait"
             height={176}
             priority
-            src={portrait.url ?? ''}
+            src={resolveMediaSource(portrait)}
             width={176}
           />
         ) : null}
@@ -44,4 +44,3 @@ export function IdentityPanel({ settings }: { settings: SiteSetting }) {
     </aside>
   )
 }
-

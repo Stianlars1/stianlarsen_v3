@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const TodayBlock: Block = {
+  dbName: 'today',
   slug: 'today',
   labels: {
     singular: 'Today',
@@ -25,4 +26,3 @@ export const TodayBlock: Block = {
     sectionSettings(),
   ],
 }
-

@@ -4,6 +4,7 @@ import { linkField } from '@/cms/fields/link'
 import { sectionSettings } from '@/cms/fields/sectionSettings'
 
 export const MacOSApplicationsBlock: Block = {
+  dbName: 'mac_apps',
   slug: 'macOSApplications',
   labels: {
     singular: 'macOS applications',
@@ -45,4 +46,3 @@ export const MacOSApplicationsBlock: Block = {
     sectionSettings(),
   ],
 }
-
