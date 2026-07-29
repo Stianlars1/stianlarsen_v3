@@ -6,7 +6,6 @@ import type { ServerFunctionClient } from 'payload'
 import type { ReactNode } from 'react'
 
 import { importMap } from './admin/importMap.js'
-import './custom.scss'
 
 const serverFunction: ServerFunctionClient = async (args) => {
   'use server'
@@ -25,4 +24,3 @@ export default function PayloadLayout({ children }: { children: ReactNode }) {
     </RootLayout>
   )
 }
-
