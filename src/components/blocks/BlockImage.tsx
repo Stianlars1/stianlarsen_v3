@@ -16,24 +16,6 @@ export type ThemedImage = {
 const classNames = (...values: (false | string | undefined)[]) =>
   values.filter(Boolean).join(' ') || undefined
 
-/* For code-owned pages (design previews). CMS pages build the same shape in
-   BlockRenderer from the logo fields. */
-export const themedImage = (
-  alt: string,
-  url: string,
-  options: { darkUrl?: string; invertDark?: boolean; invertLight?: boolean } = {},
-): ThemedImage => {
-  const invertLight = Boolean(options.invertLight)
-  const invertDark = Boolean(options.invertDark)
-  const darkUrl = options.darkUrl ?? url
-  const differs = darkUrl !== url || invertDark !== invertLight
-
-  return {
-    dark: differs ? { alt: '', invert: invertDark, url: darkUrl } : null,
-    light: { alt, invert: invertLight, url },
-  }
-}
-
 export function BlockImage({ image, size }: { image: ThemedImage; size: number }) {
   if (!image.dark) {
     return (
