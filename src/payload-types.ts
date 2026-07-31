@@ -299,9 +299,17 @@ export interface IndexListBlock {
     meta?: string | null;
     image?: (number | null) | Media;
     /**
-     * Optional dark-theme variant of the image.
+     * Flips the image to its negative. Use for a white logo on the light canvas.
+     */
+    invertLight?: boolean | null;
+    /**
+     * Optional. Leave empty to reuse the image above in dark theme.
      */
     imageDark?: (number | null) | Media;
+    /**
+     * Flips whichever image shows in dark theme. Use for a black logo.
+     */
+    invertDark?: boolean | null;
     /**
      * Optional copyable command shown as a chip under this row.
      */
@@ -341,6 +349,18 @@ export interface CardGridBlock {
     title: string;
     description?: string | null;
     image?: (number | null) | Media;
+    /**
+     * Flips the image to its negative. Use for a white logo on the light canvas.
+     */
+    invertLight?: boolean | null;
+    /**
+     * Optional. Leave empty to reuse the image above in dark theme.
+     */
+    imageDark?: (number | null) | Media;
+    /**
+     * Flips whichever image shows in dark theme. Use for a black logo.
+     */
+    invertDark?: boolean | null;
     link?: {
       type?: ('page' | 'custom') | null;
       page?: (number | null) | Page;
@@ -742,7 +762,9 @@ export interface IndexListBlockSelect<T extends boolean = true> {
         description?: T;
         meta?: T;
         image?: T;
+        invertLight?: T;
         imageDark?: T;
+        invertDark?: T;
         command?: T;
         link?:
           | T
@@ -778,6 +800,9 @@ export interface CardGridBlockSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        invertLight?: T;
+        imageDark?: T;
+        invertDark?: T;
         link?:
           | T
           | {

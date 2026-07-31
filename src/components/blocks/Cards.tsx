@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { BlockImage, type ThemedImage } from '@/components/blocks/BlockImage'
 
 export type CardItem = {
   id: string
@@ -6,7 +6,7 @@ export type CardItem = {
   description?: string | null
   href: string
   external?: boolean
-  image?: { alt: string; url: string } | null
+  image?: ThemedImage | null
 }
 
 type CardsProps = {
@@ -28,8 +28,8 @@ export function Cards({ anchor, heading, items }: CardsProps) {
               {...(item.external ? { rel: 'noreferrer', target: '_blank' } : {})}
             >
               {item.image ? (
-                <span className="card-mark">
-                  <Image alt={item.image.alt} height={32} src={item.image.url} width={32} />
+                <span className={`card-mark${item.image.dark ? ' themed-media' : ''}`}>
+                  <BlockImage image={item.image} size={32} />
                 </span>
               ) : null}
               <span className="card-text">

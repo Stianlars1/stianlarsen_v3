@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import type { ReactNode } from 'react'
 
+import { BlockImage, type ThemedImage } from '@/components/blocks/BlockImage'
 import { CommandChip } from '@/components/blocks/CommandChip'
 
 export type IndexListItem = {
@@ -11,36 +11,7 @@ export type IndexListItem = {
   href?: string | null
   external?: boolean
   command?: string | null
-  image?: { alt: string; url: string } | null
-  imageDark?: { alt: string; url: string } | null
-}
-
-function Thumb({ image, imageDark }: Pick<IndexListItem, 'image' | 'imageDark'>) {
-  if (!image) {
-    return null
-  }
-
-  if (!imageDark) {
-    return (
-      <span className="index-row-thumb">
-        <Image alt={image.alt} height={40} src={image.url} width={40} />
-      </span>
-    )
-  }
-
-  return (
-    <span className="index-row-thumb themed-media">
-      <Image alt={image.alt} className="only-light" height={40} src={image.url} width={40} />
-      <Image
-        alt=""
-        aria-hidden="true"
-        className="only-dark"
-        height={40}
-        src={imageDark.url}
-        width={40}
-      />
-    </span>
-  )
+  image?: ThemedImage | null
 }
 
 export function IndexRow({ item }: { item: IndexListItem }) {
@@ -48,7 +19,11 @@ export function IndexRow({ item }: { item: IndexListItem }) {
 
   const content: ReactNode = (
     <>
-      <Thumb image={item.image} imageDark={item.imageDark} />
+      {item.image ? (
+        <span className={`index-row-thumb${item.image.dark ? ' themed-media' : ''}`}>
+          <BlockImage image={item.image} size={40} />
+        </span>
+      ) : null}
       <span className="index-row-text">
         <span className="index-row-title">{item.title}</span>
         {item.description ? <span className="index-row-desc">{item.description}</span> : null}

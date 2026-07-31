@@ -704,6 +704,13 @@ a {
   grid-area: 1 / 1;
 }
 
+/* Monochrome logos: flip to the negative so a black mark reads on a dark
+   canvas (and a white mark on a light one) without a second asset. */
+
+.is-inverted {
+  filter: invert(1);
+}
+
 :root[data-theme='dark'] .only-light {
   display: none;
 }

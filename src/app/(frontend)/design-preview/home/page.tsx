@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 
+import { themedImage } from '@/components/blocks/BlockImage'
 import { CallToAction } from '@/components/blocks/CallToAction'
 import { Cards, type CardItem } from '@/components/blocks/Cards'
 import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
@@ -21,7 +22,7 @@ const selectedWork: CardItem[] = [
     external: true,
     href: 'https://www.larsenutvikling.no',
     id: 'larsen-utvikling',
-    image: { alt: 'Larsen Utvikling logo', url: '/preview/larsen-utvikling.png' },
+    image: themedImage('Larsen Utvikling logo', '/preview/larsen-utvikling.png'),
     title: 'Larsen Utvikling',
   },
   {
@@ -29,7 +30,7 @@ const selectedWork: CardItem[] = [
     external: true,
     href: 'https://tinify.dev',
     id: 'tinify',
-    image: { alt: 'Tinify logo', url: '/preview/tinify.png' },
+    image: themedImage('Tinify logo', '/preview/tinify.png'),
     title: 'Tinify',
   },
   {
@@ -37,7 +38,7 @@ const selectedWork: CardItem[] = [
     external: true,
     href: 'https://dbhost.app',
     id: 'dbhost',
-    image: { alt: 'DBHost logo', url: '/preview/dbhost.png' },
+    image: themedImage('DBHost logo', '/preview/dbhost.png'),
     title: 'DBHost',
   },
   {
@@ -45,7 +46,7 @@ const selectedWork: CardItem[] = [
     external: true,
     href: 'https://www.spiss.app',
     id: 'spiss',
-    image: { alt: 'Spiss logo', url: '/preview/spiss.png' },
+    image: themedImage('Spiss logo', '/preview/spiss.png'),
     title: 'Spiss',
   },
 ]
@@ -56,7 +57,7 @@ const macosApps: IndexListItem[] = [
     external: true,
     href: 'https://www.usestation.app',
     id: 'station',
-    image: { alt: 'Station app icon', url: '/preview/station.png' },
+    image: themedImage('Station app icon', '/preview/station.png'),
     meta: 'App',
     title: 'Station',
   },
@@ -65,7 +66,7 @@ const macosApps: IndexListItem[] = [
     external: true,
     href: 'https://www.framesnapper.app',
     id: 'framesnapper',
-    image: { alt: 'FrameSnapper app icon', url: '/preview/framesnapper.png' },
+    image: themedImage('FrameSnapper app icon', '/preview/framesnapper.png'),
     meta: 'App',
     title: 'FrameSnapper',
   },
@@ -74,7 +75,7 @@ const macosApps: IndexListItem[] = [
     external: true,
     href: 'https://dotviewer.app',
     id: 'dotviewer',
-    image: { alt: 'dotViewer app icon', url: '/preview/dotviewer.png' },
+    image: themedImage('dotViewer app icon', '/preview/dotviewer.png'),
     meta: 'App',
     title: 'dotViewer',
   },

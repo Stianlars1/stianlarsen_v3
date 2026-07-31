@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { themedImage } from '@/components/blocks/BlockImage'
 import { CommandChip } from '@/components/blocks/CommandChip'
 import { IndexRow, type IndexListItem } from '@/components/blocks/IndexRow'
 import { PageHeader } from '@/components/blocks/PageHeader'
@@ -20,8 +21,9 @@ const larsenSkillsLinks: IndexListItem[] = [
     external: true,
     href: 'https://github.com/Stianlars1/larsen-skills',
     id: 'larsen-skills-github',
-    image: { alt: 'Larsen Skills logo', url: '/preview/larsen-skills-light.png' },
-    imageDark: { alt: '', url: '/preview/larsen-skills-dark.png' },
+    image: themedImage('Larsen Skills logo', '/preview/larsen-skills-light.png', {
+      darkUrl: '/preview/larsen-skills-dark.png',
+    }),
     meta: 'GitHub',
     title: 'View on GitHub',
   },

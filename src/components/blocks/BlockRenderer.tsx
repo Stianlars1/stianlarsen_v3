@@ -2,6 +2,7 @@ import Image from 'next/image'
 
 import { CallToAction } from '@/components/blocks/CallToAction'
 import { Cards, type CardItem } from '@/components/blocks/Cards'
+import type { ThemedImage } from '@/components/blocks/BlockImage'
 import { CodeBlock } from '@/components/blocks/CodeBlock'
 import { Figure } from '@/components/blocks/Figure'
 import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
@@ -44,6 +45,37 @@ const resolveImage = (value?: Media | number | null): { alt: string; url: string
   return { alt: media.alt ?? '', url: resolveMediaSource(media) }
 }
 
+type LogoSource = {
+  image?: Media | number | null
+  imageDark?: Media | number | null
+  invertDark?: boolean | null
+  invertLight?: boolean | null
+}
+
+/* Dark theme falls back to the light image, so "invert in dark" works on its
+   own — a black logo needs one file, not two. A second <img> is only rendered
+   when the two themes actually differ. */
+const resolveThemedImage = (source: LogoSource): ThemedImage | null => {
+  const light = resolveImage(source.image)
+  const darkMedia = resolveImage(source.imageDark)
+
+  if (!light && !darkMedia) {
+    return null
+  }
+
+  const invertLight = Boolean(source.invertLight)
+  const invertDark = Boolean(source.invertDark)
+  const base = light ?? darkMedia!
+  const dark = darkMedia ?? base
+
+  const differs = dark.url !== base.url || invertDark !== invertLight
+
+  return {
+    dark: differs ? { ...dark, invert: invertDark } : null,
+    light: { ...base, invert: invertLight },
+  }
+}
+
 const toIndexItems = (items: Extract<Block, { blockType: 'indexList' }>['items']): IndexListItem[] =>
   items.map((item, index) => {
     const target = resolveTarget(item.link)
@@ -54,8 +86,7 @@ const toIndexItems = (items: Extract<Block, { blockType: 'indexList' }>['items']
       external: Boolean(target?.newTab),
       href: target?.href,
       id: item.id ?? `${item.title}-${index}`,
-      image: resolveImage(item.image),
-      imageDark: resolveImage(item.imageDark),
+      image: resolveThemedImage(item),
       meta: item.meta ?? null,
       title: item.title,
     }
@@ -147,7 +178,7 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
             external: Boolean(target?.newTab),
             href: target?.href ?? '#',
             id: item.id ?? `${item.title}-${index}`,
-            image: resolveImage(item.image),
+            image: resolveThemedImage(item),
             title: item.title,
           }
         })

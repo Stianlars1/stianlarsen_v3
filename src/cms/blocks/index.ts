@@ -1,6 +1,7 @@
 import type { Block, Field } from 'payload'
 
 import { linkField, linkTargetField } from '@/cms/fields/link'
+import { logoFields } from '@/cms/fields/logo'
 
 /* Every block carries the same two composition controls and nothing else:
    an optional in-page anchor, and a spacing choice. One column, one canvas —
@@ -123,19 +124,7 @@ const IndexListBlock: Block = {
             description: 'Short muted text on the right: a category, a year, a source.',
           },
         },
-        {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-        },
-        {
-          name: 'imageDark',
-          type: 'upload',
-          relationTo: 'media',
-          admin: {
-            description: 'Optional dark-theme variant of the image.',
-          },
-        },
+        ...logoFields(),
         {
           name: 'command',
           type: 'textarea',
@@ -201,11 +190,7 @@ const CardGridBlock: Block = {
           name: 'description',
           type: 'text',
         },
-        {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-        },
+        ...logoFields(),
         linkTargetField(),
       ],
     },

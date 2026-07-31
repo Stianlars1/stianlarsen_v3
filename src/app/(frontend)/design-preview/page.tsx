@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 
+import { themedImage } from '@/components/blocks/BlockImage'
 import { CallToAction } from '@/components/blocks/CallToAction'
 import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
 import { PageHeader } from '@/components/blocks/PageHeader'
@@ -19,7 +20,7 @@ const selectedWork: IndexListItem[] = [
     external: true,
     href: 'https://www.larsenutvikling.no',
     id: 'larsen-utvikling',
-    image: { alt: 'Larsen Utvikling logo', url: '/preview/larsen-utvikling.png' },
+    image: themedImage('Larsen Utvikling logo', '/preview/larsen-utvikling.png'),
     meta: 'Company',
     title: 'Larsen Utvikling',
   },
@@ -27,7 +28,7 @@ const selectedWork: IndexListItem[] = [
     external: true,
     href: 'https://tinify.dev',
     id: 'tinify',
-    image: { alt: 'Tinify logo', url: '/preview/tinify.png' },
+    image: themedImage('Tinify logo', '/preview/tinify.png'),
     meta: 'Product',
     title: 'Tinify',
   },
@@ -35,7 +36,7 @@ const selectedWork: IndexListItem[] = [
     external: true,
     href: 'https://dbhost.app',
     id: 'dbhost',
-    image: { alt: 'DBHost logo', url: '/preview/dbhost.png' },
+    image: themedImage('DBHost logo', '/preview/dbhost.png'),
     meta: 'Product',
     title: 'DBHost',
   },
@@ -43,7 +44,7 @@ const selectedWork: IndexListItem[] = [
     external: true,
     href: 'https://www.spiss.app',
     id: 'spiss',
-    image: { alt: 'Spiss logo', url: '/preview/spiss.png' },
+    image: themedImage('Spiss logo', '/preview/spiss.png'),
     meta: 'Product',
     title: 'Spiss',
   },
