@@ -196,31 +196,37 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
           </BlockFrame>
         )
       case 'figure': {
-        const image = resolveMedia(block.image)
+        const light = resolveMedia(block.image)
 
-        if (!image) {
+        if (!light) {
           return null
         }
 
-        const imageDark = resolveMedia(block.imageDark)
+        const darkMedia = resolveMedia(block.imageDark)
+        const invertLight = Boolean(block.invertLight)
+        const invertDark = Boolean(block.invertDark)
+        const dark = darkMedia ?? light
+        const differs = dark !== light || invertDark !== invertLight
 
         return (
           <BlockFrame block={block} key={key}>
             <Figure
               caption={block.caption}
               image={{
-                alt: image.alt ?? '',
-                height: image.height ?? 800,
-                url: resolveMediaSource(image),
-                width: image.width ?? 1200,
+                alt: light.alt ?? '',
+                height: light.height ?? 800,
+                invert: invertLight,
+                url: resolveMediaSource(light),
+                width: light.width ?? 1200,
               }}
               imageDark={
-                imageDark
+                differs
                   ? {
                       alt: '',
-                      height: imageDark.height ?? 800,
-                      url: resolveMediaSource(imageDark),
-                      width: imageDark.width ?? 1200,
+                      height: dark.height ?? 800,
+                      invert: invertDark,
+                      url: resolveMediaSource(dark),
+                      width: dark.width ?? 1200,
                     }
                   : null
               }

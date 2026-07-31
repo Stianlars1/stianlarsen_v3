@@ -299,7 +299,7 @@ export interface IndexListBlock {
     meta?: string | null;
     image?: (number | null) | Media;
     /**
-     * Flips the image to its negative. Use for a white logo on the light canvas.
+     * Flips the image to its negative, for a light mark on the light canvas.
      */
     invertLight?: boolean | null;
     /**
@@ -307,7 +307,7 @@ export interface IndexListBlock {
      */
     imageDark?: (number | null) | Media;
     /**
-     * Flips whichever image shows in dark theme. Use for a black logo.
+     * Flips whichever image shows in dark theme, for a dark mark on the dark canvas.
      */
     invertDark?: boolean | null;
     /**
@@ -350,7 +350,7 @@ export interface CardGridBlock {
     description?: string | null;
     image?: (number | null) | Media;
     /**
-     * Flips the image to its negative. Use for a white logo on the light canvas.
+     * Flips the image to its negative, for a light mark on the light canvas.
      */
     invertLight?: boolean | null;
     /**
@@ -358,7 +358,7 @@ export interface CardGridBlock {
      */
     imageDark?: (number | null) | Media;
     /**
-     * Flips whichever image shows in dark theme. Use for a black logo.
+     * Flips whichever image shows in dark theme, for a dark mark on the dark canvas.
      */
     invertDark?: boolean | null;
     link?: {
@@ -406,9 +406,17 @@ export interface CodeBlockBlock {
 export interface FigureBlock {
   image: number | Media;
   /**
-   * Optional dark-theme variant of the image.
+   * Flips the image to its negative, for a light mark on the light canvas.
+   */
+  invertLight?: boolean | null;
+  /**
+   * Optional. Leave empty to reuse the image above in dark theme.
    */
   imageDark?: (number | null) | Media;
+  /**
+   * Flips whichever image shows in dark theme, for a dark mark on the dark canvas.
+   */
+  invertDark?: boolean | null;
   caption?: string | null;
   size?: ('full' | 'small') | null;
   settings?: {
@@ -845,7 +853,9 @@ export interface CodeBlockBlockSelect<T extends boolean = true> {
  */
 export interface FigureBlockSelect<T extends boolean = true> {
   image?: T;
+  invertLight?: T;
   imageDark?: T;
+  invertDark?: T;
   caption?: T;
   size?: T;
   settings?:
