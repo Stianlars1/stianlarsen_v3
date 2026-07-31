@@ -494,7 +494,7 @@ a {
 
 .row-arrow {
   display: inline-block;
-  margin-inline-start: var(--space-1);
+  margin-inline-start: var(--space-2);
   transition:
     color var(--speed) var(--ease-out),
     translate var(--speed) var(--ease-out);
