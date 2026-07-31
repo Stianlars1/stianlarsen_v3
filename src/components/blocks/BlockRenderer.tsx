@@ -1,59 +1,220 @@
-import { ContactCallToActionBlock } from './ContactCallToActionBlock'
-import { ExperienceTimelineBlock } from './ExperienceTimelineBlock'
-import { FeatureShowcaseBlock } from './FeatureShowcaseBlock'
-import { FeaturedResourceBlock } from './FeaturedResourceBlock'
-import { GraphicTransitionBlock } from './GraphicTransitionBlock'
-import { HeroBlock } from './HeroBlock'
-import { LinkListBlock } from './LinkListBlock'
-import { MacOSApplicationsBlock } from './MacOSApplicationsBlock'
-import { MediaBlock } from './MediaBlock'
-import { OpenSourceProjectsBlock } from './OpenSourceProjectsBlock'
-import { ProjectListBlock } from './ProjectListBlock'
-import { ResourceHeroBlock } from './ResourceHeroBlock'
-import { ResourceLinksBlock } from './ResourceLinksBlock'
-import { ResourcesBlock } from './ResourcesBlock'
-import { RichTextIntroductionBlock } from './RichTextIntroductionBlock'
-import { SelectedWorkBlock } from './SelectedWorkBlock'
-import { TodayBlock } from './TodayBlock'
-import type { PageBlock } from './types'
+import Image from 'next/image'
 
-export function BlockRenderer({ blocks }: { blocks: PageBlock[] }) {
+import { CallToAction } from '@/components/blocks/CallToAction'
+import { Cards, type CardItem } from '@/components/blocks/Cards'
+import { CodeBlock } from '@/components/blocks/CodeBlock'
+import { Figure } from '@/components/blocks/Figure'
+import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
+import { PageHeader } from '@/components/blocks/PageHeader'
+import { RichTextContent } from '@/components/blocks/RichTextContent'
+import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
+import type { Media, Page, SiteSetting } from '@/payload-types'
+
+type Block = Page['layout'][number]
+
+type LinkTarget = {
+  newTab?: boolean | null
+  page?: Media['id'] | Page | null
+  type?: 'custom' | 'page' | null
+  url?: string | null
+}
+
+const resolveTarget = (link?: LinkTarget | null): { href: string; newTab: boolean } | null => {
+  if (link?.type === 'page' && typeof link.page === 'object' && link.page) {
+    return {
+      href: link.page.isHome ? '/' : `/${link.page.slug}`,
+      newTab: Boolean(link.newTab),
+    }
+  }
+
+  if (link?.url) {
+    return { href: link.url, newTab: Boolean(link.newTab) }
+  }
+
+  return null
+}
+
+const resolveImage = (value?: Media | number | null): { alt: string; url: string } | null => {
+  const media = resolveMedia(value)
+
+  if (!media) {
+    return null
+  }
+
+  return { alt: media.alt ?? '', url: resolveMediaSource(media) }
+}
+
+const toIndexItems = (items: Extract<Block, { blockType: 'indexList' }>['items']): IndexListItem[] =>
+  items.map((item, index) => {
+    const target = resolveTarget(item.link)
+
+    return {
+      command: item.command ?? null,
+      description: item.description ?? null,
+      external: Boolean(target?.newTab),
+      href: target?.href,
+      id: item.id ?? `${item.title}-${index}`,
+      image: resolveImage(item.image),
+      imageDark: resolveImage(item.imageDark),
+      meta: item.meta ?? null,
+      title: item.title,
+    }
+  })
+
+function IdentityHeader({ settings, title }: { settings: SiteSetting; title: string }) {
+  const identity = settings.identity
+  const portrait = resolveImage(identity?.portrait)
+  const role = [identity?.workingTitle, identity?.location].filter(Boolean).join(' · ')
+
+  return (
+    <div className="identity">
+      {portrait ? (
+        <span className="identity-avatar">
+          <Image alt="" height={44} priority src={portrait.url} width={44} />
+        </span>
+      ) : null}
+      <div className="identity-text">
+        <h1 className="identity-name">{identity?.name ?? title}</h1>
+        {role ? <p className="identity-role">{role}</p> : null}
+      </div>
+    </div>
+  )
+}
+
+function BlockFrame({
+  block,
+  children,
+}: {
+  block: Block
+  children: React.ReactNode
+}) {
+  const settings = 'settings' in block ? block.settings : undefined
+  const tight = settings?.spacing === 'tight'
+
+  return (
+    <div
+      className={`block-${block.blockType}${tight ? ' block-tight' : ''}`}
+      id={settings?.anchor || undefined}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings: SiteSetting }) {
   return blocks.map((block) => {
+    const key = block.id ?? block.blockType
+
     switch (block.blockType) {
-      case 'hero':
-        return <HeroBlock block={block} key={block.id ?? block.blockType} />
-      case 'resourceHero':
-        return <ResourceHeroBlock block={block} key={block.id ?? block.blockType} />
-      case 'featureShowcase':
-        return <FeatureShowcaseBlock block={block} key={block.id ?? block.blockType} />
-      case 'graphicTransition':
-        return <GraphicTransitionBlock block={block} key={block.id ?? block.blockType} />
-      case 'richTextIntroduction':
-        return <RichTextIntroductionBlock block={block} key={block.id ?? block.blockType} />
-      case 'today':
-        return <TodayBlock block={block} key={block.id ?? block.blockType} />
-      case 'linkList':
-        return <LinkListBlock block={block} key={block.id ?? block.blockType} />
-      case 'selectedWork':
-        return <SelectedWorkBlock block={block} key={block.id ?? block.blockType} />
-      case 'projectList':
-        return <ProjectListBlock block={block} key={block.id ?? block.blockType} />
-      case 'experienceTimeline':
-        return <ExperienceTimelineBlock block={block} key={block.id ?? block.blockType} />
-      case 'macOSApplications':
-        return <MacOSApplicationsBlock block={block} key={block.id ?? block.blockType} />
-      case 'featuredResource':
-        return <FeaturedResourceBlock block={block} key={block.id ?? block.blockType} />
-      case 'resourceLinks':
-        return <ResourceLinksBlock block={block} key={block.id ?? block.blockType} />
-      case 'resources':
-        return <ResourcesBlock block={block} key={block.id ?? block.blockType} />
-      case 'openSourceProjects':
-        return <OpenSourceProjectsBlock block={block} key={block.id ?? block.blockType} />
-      case 'mediaBlock':
-        return <MediaBlock block={block} key={block.id ?? block.blockType} />
-      case 'contactCallToAction':
-        return <ContactCallToActionBlock block={block} key={block.id ?? block.blockType} />
+      case 'pageHeader':
+        return (
+          <BlockFrame block={block} key={key}>
+            {block.showIdentity ? (
+              <header className="page-header">
+                <IdentityHeader settings={settings} title={block.title} />
+              </header>
+            ) : (
+              <PageHeader description={block.description} title={block.title} />
+            )}
+          </BlockFrame>
+        )
+      case 'prose':
+        return (
+          <BlockFrame block={block} key={key}>
+            <RichTextContent data={block.content} />
+          </BlockFrame>
+        )
+      case 'indexList':
+        return (
+          <BlockFrame block={block} key={key}>
+            <IndexList
+              command={block.command}
+              description={block.description}
+              heading={block.heading}
+              initialVisible={block.initialVisible}
+              items={toIndexItems(block.items)}
+              showAllLabel={block.showAllLabel}
+              showLessLabel={block.showLessLabel}
+            />
+          </BlockFrame>
+        )
+      case 'cardGrid': {
+        const items: CardItem[] = block.items.map((item, index) => {
+          const target = resolveTarget(item.link)
+
+          return {
+            description: item.description ?? null,
+            external: Boolean(target?.newTab),
+            href: target?.href ?? '#',
+            id: item.id ?? `${item.title}-${index}`,
+            image: resolveImage(item.image),
+            title: item.title,
+          }
+        })
+
+        return (
+          <BlockFrame block={block} key={key}>
+            <Cards heading={block.heading} items={items} />
+          </BlockFrame>
+        )
+      }
+      case 'codeBlock':
+        return (
+          <BlockFrame block={block} key={key}>
+            <CodeBlock code={block.code} filename={block.filename} language={block.language} />
+          </BlockFrame>
+        )
+      case 'figure': {
+        const image = resolveMedia(block.image)
+
+        if (!image) {
+          return null
+        }
+
+        const imageDark = resolveMedia(block.imageDark)
+
+        return (
+          <BlockFrame block={block} key={key}>
+            <Figure
+              caption={block.caption}
+              image={{
+                alt: image.alt ?? '',
+                height: image.height ?? 800,
+                url: resolveMediaSource(image),
+                width: image.width ?? 1200,
+              }}
+              imageDark={
+                imageDark
+                  ? {
+                      alt: '',
+                      height: imageDark.height ?? 800,
+                      url: resolveMediaSource(imageDark),
+                      width: imageDark.width ?? 1200,
+                    }
+                  : null
+              }
+              size={block.size ?? 'full'}
+            />
+          </BlockFrame>
+        )
+      }
+      case 'callToAction': {
+        const target = resolveTarget(block.link)
+
+        if (!target) {
+          return null
+        }
+
+        return (
+          <BlockFrame block={block} key={key}>
+            <CallToAction
+              heading={block.heading}
+              link={{ href: target.href, label: block.link.label }}
+              text={block.text}
+            />
+          </BlockFrame>
+        )
+      }
       default:
         return null
     }

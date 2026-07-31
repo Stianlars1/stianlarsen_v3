@@ -2,15 +2,9 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import type {
-  Footer as FooterData,
-  Navigation as NavigationData,
-  Page,
-  SiteSetting,
-} from '@/payload-types'
+import type { Navigation as NavigationData, Page, SiteSetting } from '@/payload-types'
 
 export type SiteData = {
-  footer: FooterData
   navigation: NavigationData
   page: Page
   settings: SiteSetting
@@ -19,7 +13,7 @@ export type SiteData = {
 export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteData | null> => {
   const payload = await getPayload({ config })
 
-  const [pages, settings, navigation, footer] = await Promise.all([
+  const [pages, settings, navigation] = await Promise.all([
     payload.find({
       collection: 'pages',
       depth: 2,
@@ -42,10 +36,6 @@ export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteDat
       slug: 'navigation',
       depth: 2,
     }),
-    payload.findGlobal({
-      slug: 'footer',
-      depth: 2,
-    }),
   ])
 
   const page = pages.docs[0]
@@ -55,7 +45,6 @@ export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteDat
   }
 
   return {
-    footer,
     navigation,
     page,
     settings,

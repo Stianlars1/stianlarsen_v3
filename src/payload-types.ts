@@ -94,12 +94,10 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     navigation: Navigation;
-    footer: Footer;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
-    footer: FooterSelect<false> | FooterSelect<true>;
   };
   locale: null;
   widgets: {
@@ -210,776 +208,7 @@ export interface Page {
   slug: string;
   isHome?: boolean | null;
   layout: (
-    | {
-        headline: string;
-        body?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        showIdentity?: boolean | null;
-        actions?:
-          | {
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        /**
-         * Choose a page-relevant hero illustration or leave the hero unadorned.
-         */
-        graphic: {
-          variant:
-            | 'none'
-            | 'originSystem'
-            | 'workArchive'
-            | 'appWindows'
-            | 'resourceRegistry'
-            | 'identityContours'
-            | 'contactSignal';
-          tone: 'auto' | 'light' | 'dark';
-          /**
-           * Play once is subtle and respects reduced-motion preferences.
-           */
-          motion: 'static' | 'once';
-          intensity: 'quiet' | 'balanced';
-          /**
-           * Optional real project identities used by application and resource illustrations.
-           */
-          tokens?:
-            | {
-                /**
-                 * Short accessible label such as Station or npm.
-                 */
-                label: string;
-                /**
-                 * Optional real product or project icon.
-                 */
-                icon?: (number | null) | Media;
-                id?: string | null;
-              }[]
-            | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'hero';
-      }
-    | {
-        eyebrow?: string | null;
-        title: string;
-        description?: string | null;
-        /**
-         * Choose a curated illustration that supports the resource page.
-         */
-        graphic: {
-          variant:
-            | 'none'
-            | 'originSystem'
-            | 'workArchive'
-            | 'appWindows'
-            | 'resourceRegistry'
-            | 'identityContours'
-            | 'contactSignal';
-          tone: 'auto' | 'light' | 'dark';
-          /**
-           * Play once is subtle and respects reduced-motion preferences.
-           */
-          motion: 'static' | 'once';
-          intensity: 'quiet' | 'balanced';
-          /**
-           * Optional real project identities used by application and resource illustrations.
-           */
-          tokens?:
-            | {
-                /**
-                 * Short accessible label such as Station or npm.
-                 */
-                label: string;
-                /**
-                 * Optional real product or project icon.
-                 */
-                icon?: (number | null) | Media;
-                id?: string | null;
-              }[]
-            | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'resourceHero';
-      }
-    | {
-        heading?: string | null;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        /**
-         * Set the shared tone, motion and intensity for the card scenes below.
-         */
-        graphic: {
-          variant: 'productFlow' | 'macOSStage' | 'resourceHub' | 'identityPath' | 'contactChannel';
-          tone: 'auto' | 'light' | 'dark';
-          /**
-           * Interaction responds to hover and keyboard focus when the card has a link.
-           */
-          motion: 'static' | 'once' | 'interaction';
-          intensity: 'quiet' | 'balanced';
-        };
-        /**
-         * Use two or three concise cards that the scene can reinforce.
-         */
-        cards: {
-          title: string;
-          description?: string | null;
-          scene: 'productFlow' | 'macOSStage' | 'resourceHub' | 'identityPath' | 'contactChannel';
-          /**
-           * Optional app, package or project identities used inside this scene.
-           */
-          tokens?:
-            | {
-                /**
-                 * Short accessible label such as Station or npm.
-                 */
-                label: string;
-                /**
-                 * Optional real product or project icon.
-                 */
-                icon?: (number | null) | Media;
-                id?: string | null;
-              }[]
-            | null;
-          link?: {
-            type?: ('page' | 'custom') | null;
-            label?: string | null;
-            page?: (number | null) | Page;
-            url?: string | null;
-            newTab?: boolean | null;
-          };
-          id?: string | null;
-        }[];
-        link?: {
-          type?: ('page' | 'custom') | null;
-          label?: string | null;
-          page?: (number | null) | Page;
-          url?: string | null;
-          newTab?: boolean | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'featureShowcase';
-      }
-    | {
-        /**
-         * Create one controlled visual transition between adjacent sections.
-         */
-        graphic: {
-          variant: 'lightToInk' | 'inkToLight' | 'quietFold';
-          tone: 'auto' | 'light' | 'dark';
-          /**
-           * Play once is subtle and respects reduced-motion preferences.
-           */
-          motion: 'static' | 'once';
-          intensity: 'quiet' | 'balanced';
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'graphicTransition';
-      }
-    | {
-        heading?: string | null;
-        presentation?: ('standard' | 'editorial') | null;
-        /**
-         * Optional opening paragraph with a restrained editorial drop cap.
-         */
-        leadParagraph?: string | null;
-        content: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'richTextIntroduction';
-      }
-    | {
-        heading: string;
-        content: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        moreLink?: {
-          type?: ('page' | 'custom') | null;
-          label?: string | null;
-          page?: (number | null) | Page;
-          url?: string | null;
-          newTab?: boolean | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'today';
-      }
-    | {
-        heading: string;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        items?:
-          | {
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              description?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        columns?: ('one' | 'two') | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'linkList';
-      }
-    | {
-        heading: string;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        items?:
-          | {
-              title: string;
-              summary?: string | null;
-              media?: (number | null) | Media;
-              /**
-               * Optional short category or role. Do not use this for unverified claims.
-               */
-              meta?: string | null;
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'selectedWork';
-      }
-    | {
-        heading: string;
-        items?:
-          | {
-              title: string;
-              type?: string | null;
-              summary?: string | null;
-              link?: {
-                type?: ('page' | 'custom') | null;
-                label?: string | null;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'projectList';
-      }
-    | {
-        heading: string;
-        items?:
-          | {
-              role: string;
-              company: string;
-              /**
-               * Optional editorial period. Verify it before publishing.
-               */
-              period?: string | null;
-              summary?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
-                    [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              companyLink?: {
-                type?: ('page' | 'custom') | null;
-                label?: string | null;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'experienceTimeline';
-      }
-    | {
-        heading: string;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        items?:
-          | {
-              name: string;
-              tagline?: string | null;
-              icon?: (number | null) | Media;
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'macOSApplications';
-      }
-    | {
-        /**
-         * Media shown on light surfaces.
-         */
-        iconOnLight: number | Media;
-        /**
-         * Media shown on dark surfaces.
-         */
-        iconOnDark: number | Media;
-        title: string;
-        description: string;
-        tags?:
-          | {
-              label: string;
-              id?: string | null;
-            }[]
-          | null;
-        /**
-         * Optional command shown with a copy button.
-         */
-        command?: string | null;
-        links: {
-          label: string;
-          url: string;
-          newTab?: boolean | null;
-          id?: string | null;
-        }[];
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'featuredResource';
-      }
-    | {
-        eyebrow?: string | null;
-        title: string;
-        description?: string | null;
-        /**
-         * Media shown on light surfaces.
-         */
-        headerIconOnLight?: (number | null) | Media;
-        /**
-         * Media shown on dark surfaces.
-         */
-        headerIconOnDark?: (number | null) | Media;
-        headerIconPlacement?: ('start' | 'end') | null;
-        contentWidth?: ('wide' | 'compact') | null;
-        showNumbers?: boolean | null;
-        links: {
-          /**
-           * Media shown on light surfaces.
-           */
-          iconOnLight?: (number | null) | Media;
-          /**
-           * Media shown on dark surfaces.
-           */
-          iconOnDark?: (number | null) | Media;
-          title: string;
-          description: string;
-          category: string;
-          url: string;
-          newTab?: boolean | null;
-          /**
-           * Optional command shown with a copy button.
-           */
-          command?: string | null;
-          id?: string | null;
-        }[];
-        footer?: {
-          textBefore?: string | null;
-          label?: string | null;
-          url?: string | null;
-          newTab?: boolean | null;
-          textAfter?: string | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'resourceLinks';
-      }
-    | {
-        heading: string;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        items?:
-          | {
-              name: string;
-              description?: string | null;
-              links?:
-                | {
-                    label: string;
-                    url: string;
-                    newTab?: boolean | null;
-                    id?: string | null;
-                  }[]
-                | null;
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'resources';
-      }
-    | {
-        heading: string;
-        introduction?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        items?:
-          | {
-              name: string;
-              summary?: string | null;
-              links?:
-                | {
-                    label: string;
-                    url: string;
-                    newTab?: boolean | null;
-                    id?: string | null;
-                  }[]
-                | null;
-              id?: string | null;
-            }[]
-          | null;
-        initialVisible: number;
-        showAllLabel: string;
-        showLessLabel: string;
-        archiveLink?: {
-          type?: ('page' | 'custom') | null;
-          label?: string | null;
-          page?: (number | null) | Page;
-          url?: string | null;
-          newTab?: boolean | null;
-        };
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'openSourceProjects';
-      }
-    | {
-        media: number | Media;
-        caption?: string | null;
-        presentation?: ('contained' | 'wide' | 'portrait') | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'mediaBlock';
-      }
-    | {
-        heading: string;
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        actions?:
-          | {
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        settings?: {
-          /**
-           * Optional in-page anchor. Use lowercase words separated by hyphens.
-           */
-          anchor?: string | null;
-          width?: ('narrow' | 'content' | 'wide') | null;
-          surface?: ('default' | 'subtle' | 'inverse') | null;
-          spacing?: ('compact' | 'regular' | 'generous') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'contactCallToAction';
-      }
+    PageHeaderBlock | ProseBlock | IndexListBlock | CardGridBlock | CodeBlockBlock | FigureBlock | CallToActionBlock
   )[];
   meta?: {
     /**
@@ -993,6 +222,210 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock".
+ */
+export interface PageHeaderBlock {
+  title: string;
+  /**
+   * One line of muted text under the title.
+   */
+  description?: string | null;
+  showIdentity?: boolean | null;
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageHeader';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProseBlock".
+ */
+export interface ProseBlock {
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'prose';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IndexListBlock".
+ */
+export interface IndexListBlock {
+  heading?: string | null;
+  /**
+   * Optional muted paragraph under the heading.
+   */
+  description?: string | null;
+  /**
+   * Optional copyable command shown as a chip under the description.
+   */
+  command?: string | null;
+  items: {
+    title: string;
+    description?: string | null;
+    /**
+     * Short muted text on the right: a category, a year, a source.
+     */
+    meta?: string | null;
+    image?: (number | null) | Media;
+    /**
+     * Optional dark-theme variant of the image.
+     */
+    imageDark?: (number | null) | Media;
+    /**
+     * Optional copyable command shown as a chip under this row.
+     */
+    command?: string | null;
+    link?: {
+      type?: ('page' | 'custom') | null;
+      page?: (number | null) | Page;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    id?: string | null;
+  }[];
+  /**
+   * Show only this many items with a "show all" control. Leave empty to show everything.
+   */
+  initialVisible?: number | null;
+  showAllLabel?: string | null;
+  showLessLabel?: string | null;
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'indexList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock".
+ */
+export interface CardGridBlock {
+  heading?: string | null;
+  items: {
+    title: string;
+    description?: string | null;
+    image?: (number | null) | Media;
+    link?: {
+      type?: ('page' | 'custom') | null;
+      page?: (number | null) | Page;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    id?: string | null;
+  }[];
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlockBlock".
+ */
+export interface CodeBlockBlock {
+  filename?: string | null;
+  language: 'tsx' | 'ts' | 'js' | 'css' | 'html' | 'bash' | 'json' | 'swift' | 'yaml';
+  code: string;
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'codeBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FigureBlock".
+ */
+export interface FigureBlock {
+  image: number | Media;
+  /**
+   * Optional dark-theme variant of the image.
+   */
+  imageDark?: (number | null) | Media;
+  caption?: string | null;
+  size?: ('full' | 'small') | null;
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'figure';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  heading: string;
+  text?: string | null;
+  link: {
+    type: 'page' | 'custom';
+    label: string;
+    page?: (number | null) | Page;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'callToAction';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1242,560 +675,13 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        hero?:
-          | T
-          | {
-              headline?: T;
-              body?: T;
-              showIdentity?: T;
-              actions?:
-                | T
-                | {
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              graphic?:
-                | T
-                | {
-                    variant?: T;
-                    tone?: T;
-                    motion?: T;
-                    intensity?: T;
-                    tokens?:
-                      | T
-                      | {
-                          label?: T;
-                          icon?: T;
-                          id?: T;
-                        };
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        resourceHero?:
-          | T
-          | {
-              eyebrow?: T;
-              title?: T;
-              description?: T;
-              graphic?:
-                | T
-                | {
-                    variant?: T;
-                    tone?: T;
-                    motion?: T;
-                    intensity?: T;
-                    tokens?:
-                      | T
-                      | {
-                          label?: T;
-                          icon?: T;
-                          id?: T;
-                        };
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        featureShowcase?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              graphic?:
-                | T
-                | {
-                    variant?: T;
-                    tone?: T;
-                    motion?: T;
-                    intensity?: T;
-                  };
-              cards?:
-                | T
-                | {
-                    title?: T;
-                    description?: T;
-                    scene?: T;
-                    tokens?:
-                      | T
-                      | {
-                          label?: T;
-                          icon?: T;
-                          id?: T;
-                        };
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              link?:
-                | T
-                | {
-                    type?: T;
-                    label?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        graphicTransition?:
-          | T
-          | {
-              graphic?:
-                | T
-                | {
-                    variant?: T;
-                    tone?: T;
-                    motion?: T;
-                    intensity?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        richTextIntroduction?:
-          | T
-          | {
-              heading?: T;
-              presentation?: T;
-              leadParagraph?: T;
-              content?: T;
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        today?:
-          | T
-          | {
-              heading?: T;
-              content?: T;
-              moreLink?:
-                | T
-                | {
-                    type?: T;
-                    label?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        linkList?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              items?:
-                | T
-                | {
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    description?: T;
-                    id?: T;
-                  };
-              columns?: T;
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        selectedWork?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              items?:
-                | T
-                | {
-                    title?: T;
-                    summary?: T;
-                    media?: T;
-                    meta?: T;
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        projectList?:
-          | T
-          | {
-              heading?: T;
-              items?:
-                | T
-                | {
-                    title?: T;
-                    type?: T;
-                    summary?: T;
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        experienceTimeline?:
-          | T
-          | {
-              heading?: T;
-              items?:
-                | T
-                | {
-                    role?: T;
-                    company?: T;
-                    period?: T;
-                    summary?: T;
-                    companyLink?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        macOSApplications?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              items?:
-                | T
-                | {
-                    name?: T;
-                    tagline?: T;
-                    icon?: T;
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        featuredResource?:
-          | T
-          | {
-              iconOnLight?: T;
-              iconOnDark?: T;
-              title?: T;
-              description?: T;
-              tags?:
-                | T
-                | {
-                    label?: T;
-                    id?: T;
-                  };
-              command?: T;
-              links?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    newTab?: T;
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        resourceLinks?:
-          | T
-          | {
-              eyebrow?: T;
-              title?: T;
-              description?: T;
-              headerIconOnLight?: T;
-              headerIconOnDark?: T;
-              headerIconPlacement?: T;
-              contentWidth?: T;
-              showNumbers?: T;
-              links?:
-                | T
-                | {
-                    iconOnLight?: T;
-                    iconOnDark?: T;
-                    title?: T;
-                    description?: T;
-                    category?: T;
-                    url?: T;
-                    newTab?: T;
-                    command?: T;
-                    id?: T;
-                  };
-              footer?:
-                | T
-                | {
-                    textBefore?: T;
-                    label?: T;
-                    url?: T;
-                    newTab?: T;
-                    textAfter?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        resources?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              items?:
-                | T
-                | {
-                    name?: T;
-                    description?: T;
-                    links?:
-                      | T
-                      | {
-                          label?: T;
-                          url?: T;
-                          newTab?: T;
-                          id?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        openSourceProjects?:
-          | T
-          | {
-              heading?: T;
-              introduction?: T;
-              items?:
-                | T
-                | {
-                    name?: T;
-                    summary?: T;
-                    links?:
-                      | T
-                      | {
-                          label?: T;
-                          url?: T;
-                          newTab?: T;
-                          id?: T;
-                        };
-                    id?: T;
-                  };
-              initialVisible?: T;
-              showAllLabel?: T;
-              showLessLabel?: T;
-              archiveLink?:
-                | T
-                | {
-                    type?: T;
-                    label?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        mediaBlock?:
-          | T
-          | {
-              media?: T;
-              caption?: T;
-              presentation?: T;
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        contactCallToAction?:
-          | T
-          | {
-              heading?: T;
-              content?: T;
-              actions?:
-                | T
-                | {
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          label?: T;
-                          page?: T;
-                          url?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              settings?:
-                | T
-                | {
-                    anchor?: T;
-                    width?: T;
-                    surface?: T;
-                    spacing?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
+        pageHeader?: T | PageHeaderBlockSelect<T>;
+        prose?: T | ProseBlockSelect<T>;
+        indexList?: T | IndexListBlockSelect<T>;
+        cardGrid?: T | CardGridBlockSelect<T>;
+        codeBlock?: T | CodeBlockBlockSelect<T>;
+        figure?: T | FigureBlockSelect<T>;
+        callToAction?: T | CallToActionBlockSelect<T>;
       };
   meta?:
     | T
@@ -1808,6 +694,168 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock_select".
+ */
+export interface PageHeaderBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  showIdentity?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProseBlock_select".
+ */
+export interface ProseBlockSelect<T extends boolean = true> {
+  content?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IndexListBlock_select".
+ */
+export interface IndexListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  description?: T;
+  command?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        meta?: T;
+        image?: T;
+        imageDark?: T;
+        command?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  initialVisible?: T;
+  showAllLabel?: T;
+  showLessLabel?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock_select".
+ */
+export interface CardGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlockBlock_select".
+ */
+export interface CodeBlockBlockSelect<T extends boolean = true> {
+  filename?: T;
+  language?: T;
+  code?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FigureBlock_select".
+ */
+export interface FigureBlockSelect<T extends boolean = true> {
+  image?: T;
+  imageDark?: T;
+  caption?: T;
+  size?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        label?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+      };
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1923,66 +971,9 @@ export interface Navigation {
           url?: string | null;
           newTab?: boolean | null;
         };
-        /**
-         * Optional context shown when this item opens a child menu.
-         */
-        description?: string | null;
-        children?:
-          | {
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              description?: string | null;
-              id?: string | null;
-            }[]
-          | null;
         id?: string | null;
       }[]
     | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer".
- */
-export interface Footer {
-  id: number;
-  heading?: string | null;
-  introduction?: string | null;
-  groups?:
-    | {
-        label: string;
-        links?:
-          | {
-              link: {
-                type: 'page' | 'custom';
-                label: string;
-                page?: (number | null) | Page;
-                url?: string | null;
-                newTab?: boolean | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Optional compact closing line.
-   */
-  legalText?: string | null;
-  /**
-   * Choose the footer surface and its restrained graphic treatment.
-   */
-  presentation: {
-    surface: 'auto' | 'light' | 'dark';
-    graphic: 'none' | 'identitySignal';
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2035,61 +1026,7 @@ export interface NavigationSelect<T extends boolean = true> {
               url?: T;
               newTab?: T;
             };
-        description?: T;
-        children?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    label?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
-              description?: T;
-              id?: T;
-            };
         id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
- */
-export interface FooterSelect<T extends boolean = true> {
-  heading?: T;
-  introduction?: T;
-  groups?:
-    | T
-    | {
-        label?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    label?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
-  legalText?: T;
-  presentation?:
-    | T
-    | {
-        surface?: T;
-        graphic?: T;
       };
   updatedAt?: T;
   createdAt?: T;

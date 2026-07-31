@@ -3,8 +3,6 @@ import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 
 import './styles.css'
-import './resources.css'
-import './graphics.css'
 
 const geistSans = localFont({
   display: 'swap',
@@ -37,8 +35,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { color: '#ffffff', media: '(prefers-color-scheme: light)' },
-    { color: '#000000', media: '(prefers-color-scheme: dark)' },
+    { color: '#fcfcfc', media: '(prefers-color-scheme: light)' },
+    { color: '#0f0f0f', media: '(prefers-color-scheme: dark)' },
   ],
 }
 

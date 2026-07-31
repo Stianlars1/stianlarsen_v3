@@ -9,7 +9,6 @@ import sharp from 'sharp'
 import { Media } from '@/cms/collections/Media'
 import { Pages } from '@/cms/collections/Pages'
 import { Users } from '@/cms/collections/Users'
-import { Footer } from '@/cms/globals/Footer'
 import { Navigation } from '@/cms/globals/Navigation'
 import { SiteSettings } from '@/cms/globals/SiteSettings'
 
@@ -45,9 +44,10 @@ export default buildConfig({
     push: false,
   }),
   editor: lexicalEditor(),
-  globals: [SiteSettings, Navigation, Footer],
+  globals: [SiteSettings, Navigation],
   plugins: [
     vercelBlobStorage({
+      addRandomSuffix: true,
       alwaysInsertFields: true,
       collections: {
         media: {

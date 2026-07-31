@@ -1,27 +1,52 @@
-import type { Footer, Media, Navigation, Page, SiteSetting } from '@/payload-types'
+import type { Media, Page, SiteSetting } from '@/payload-types'
 
-type RichTextValue = NonNullable<Extract<Page['layout'][number], { blockType: 'hero' }>['body']>
+/* ==========================================================================
+   Canonical site content. Consumed by src/seed.ts (writes it into the CMS)
+   — the single source of truth for what the five pages contain.
+   ========================================================================== */
 
-const richText = (...paragraphs: string[]): RichTextValue => ({
+type RichTextValue = Extract<Page['layout'][number], { blockType: 'prose' }>['content']
+
+type Segment = string | { label: string; newTab?: boolean; url: string }
+
+const textNode = (text: string) => ({
+  detail: 0,
+  format: 0,
+  mode: 'normal',
+  style: '',
+  text,
+  type: 'text',
+  version: 1,
+})
+
+const linkNode = ({ label, newTab = false, url }: Exclude<Segment, string>) => ({
+  children: [textNode(label)],
+  direction: 'ltr',
+  fields: {
+    linkType: 'custom',
+    newTab,
+    url,
+  },
+  format: '',
+  indent: 0,
+  type: 'link',
+  version: 2,
+})
+
+const paragraph = (...segments: Segment[]) => ({
+  children: segments.map((segment) =>
+    typeof segment === 'string' ? textNode(segment) : linkNode(segment),
+  ),
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  type: 'paragraph',
+  version: 1,
+})
+
+const richText = (...paragraphs: ReturnType<typeof paragraph>[]): RichTextValue => ({
   root: {
-    children: paragraphs.map((text) => ({
-      children: [
-        {
-          detail: 0,
-          format: 0,
-          mode: 'normal',
-          style: '',
-          text,
-          type: 'text',
-          version: 1,
-        },
-      ],
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      type: 'paragraph',
-      version: 1,
-    })),
+    children: paragraphs,
     direction: 'ltr',
     format: '',
     indent: 0,
@@ -32,12 +57,12 @@ const richText = (...paragraphs: string[]): RichTextValue => ({
 
 const previewMedia = (id: number, alt: string, url: string): Media => ({
   alt,
-  createdAt: '2026-07-29T00:00:00.000Z',
+  createdAt: '2026-07-30T00:00:00.000Z',
   filename: url.split('/').at(-1),
   height: 512,
   id,
   mimeType: url.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
-  updatedAt: '2026-07-29T00:00:00.000Z',
+  updatedAt: '2026-07-30T00:00:00.000Z',
   url,
   width: 512,
 })
@@ -63,16 +88,6 @@ const larsenSkillsDarkLogo = previewMedia(
   10,
   'Larsen Skills logo for the dark theme',
   '/preview/larsen-skills-dark.png',
-)
-const tinifyHighContrastLightLogo = previewMedia(
-  11,
-  'Tinify high contrast logo for the light theme',
-  '/preview/tinify-high-contrast-light.png',
-)
-const tinifyHighContrastDarkLogo = previewMedia(
-  12,
-  'Tinify high contrast logo for the dark theme',
-  '/preview/tinify-high-contrast-dark.png',
 )
 
 export const previewSettings = {
@@ -113,957 +128,593 @@ export const previewSettings = {
   },
 } as SiteSetting
 
-export const previewNavigation = {
-  id: 1,
-  items: [
-    {
-      id: 'about',
-      link: { label: 'About', newTab: false, type: 'custom', url: '/about' },
-    },
-    {
-      id: 'work',
-      link: { label: 'Work', newTab: false, type: 'custom', url: '/work' },
-    },
-    {
-      id: 'apps',
-      link: { label: 'Apps', newTab: false, type: 'custom', url: '/apps' },
-    },
-    {
-      id: 'resources',
-      link: { label: 'Resources', newTab: false, type: 'custom', url: '/resources' },
-    },
-    {
-      id: 'contact',
-      link: { label: 'Contact', newTab: false, type: 'custom', url: '/contact' },
-    },
-  ],
-} as Navigation
+type Layout = Page['layout']
+type LayoutBlock = Layout[number]
 
-export const previewFooter = {
-  groups: [
-    {
-      id: 'explore',
-      label: 'Explore',
-      links: [
-        {
-          id: 'footer-about',
-          link: { label: 'About', newTab: false, type: 'custom', url: '/about' },
-        },
-        {
-          id: 'footer-work',
-          link: { label: 'Work', newTab: false, type: 'custom', url: '/work' },
-        },
-        {
-          id: 'footer-apps',
-          link: { label: 'Apps', newTab: false, type: 'custom', url: '/apps' },
-        },
-        {
-          id: 'footer-resources',
-          link: {
-            label: 'Resources',
-            newTab: false,
-            type: 'custom',
-            url: '/resources',
-          },
-        },
-        {
-          id: 'footer-contact',
-          link: { label: 'Contact', newTab: false, type: 'custom', url: '/contact' },
-        },
-      ],
-    },
-  ],
-  heading: 'Stian Larsen',
-  id: 1,
-  introduction: 'Full stack developer and product maker in Norway.',
-  legalText: null,
-  presentation: {
-    graphic: 'identitySignal',
-    surface: 'dark',
-  },
-} as Footer
+const settingsDefault = { anchor: null, spacing: 'default' as const }
+const settingsTight = { anchor: null, spacing: 'tight' as const }
+const anchored = (anchor: string) => ({ anchor, spacing: 'default' as const })
 
-export const previewPage = {
-  _status: 'published',
-  createdAt: '2026-07-29T00:00:00.000Z',
-  id: 1,
-  isHome: true,
-  layout: [
-    {
-      actions: [],
-      blockType: 'hero',
-      body: richText(
-        'I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
-      ),
-      headline: "I'm Stian, a full stack developer and product maker in Norway.",
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [],
-        variant: 'originSystem',
-      },
-      id: 'preview-hero',
-      settings: {
-        anchor: 'about',
-        spacing: 'generous',
-        surface: 'default',
-        width: 'content',
-      },
-      showIdentity: true,
-    },
-    {
-      blockType: 'today',
-      content: richText(
-        "My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination.",
-      ),
-      heading: 'Today',
-      id: 'preview-today',
-      settings: {
-        spacing: 'regular',
-        surface: 'default',
-        width: 'narrow',
-      },
-    },
-    {
-      blockType: 'selectedWork',
-      heading: 'Selected work',
-      id: 'preview-work',
-      items: [
-        {
-          id: 'larsen-utvikling',
-          link: {
-            label: 'Visit Larsen Utvikling',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.larsenutvikling.no',
-          },
-          media: larsenUtviklingLogo,
-          meta: 'Company',
-          title: 'Larsen Utvikling',
-        },
-        {
-          id: 'tinify',
-          link: {
-            label: 'Visit Tinify',
-            newTab: true,
-            type: 'custom',
-            url: 'https://tinify.dev',
-          },
-          media: tinifyLogo,
-          meta: 'Product',
-          title: 'Tinify',
-        },
-        {
-          id: 'dbhost',
-          link: {
-            label: 'Visit DBHost',
-            newTab: true,
-            type: 'custom',
-            url: 'https://dbhost.app',
-          },
-          media: dbhostLogo,
-          meta: 'Product',
-          title: 'DBHost',
-        },
-        {
-          id: 'spiss',
-          link: {
-            label: 'Visit Spiss',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.spiss.app',
-          },
-          media: spissLogo,
-          meta: 'Product',
-          title: 'Spiss',
-        },
-      ],
-      settings: {
-        anchor: 'work',
-        spacing: 'generous',
-        surface: 'default',
-        width: 'wide',
-      },
-    },
-    {
-      blockType: 'macOSApplications',
-      heading: 'macOS applications',
-      id: 'preview-apps',
-      items: [
-        {
-          icon: stationIcon,
-          id: 'station',
-          link: {
-            label: 'Visit Station',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.usestation.app',
-          },
-          name: 'Station',
-        },
-        {
-          icon: frameSnapperIcon,
-          id: 'framesnapper',
-          link: {
-            label: 'Visit FrameSnapper',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.framesnapper.app',
-          },
-          name: 'FrameSnapper',
-        },
-        {
-          icon: dotViewerIcon,
-          id: 'dotviewer',
-          link: {
-            label: 'Visit dotViewer',
-            newTab: true,
-            type: 'custom',
-            url: 'https://dotviewer.app',
-          },
-          name: 'dotViewer',
-        },
-      ],
-      settings: {
-        anchor: 'apps',
-        spacing: 'regular',
-        surface: 'default',
-        width: 'wide',
-      },
-    },
-    {
-      blockType: 'experienceTimeline',
-      heading: 'Experience',
-      id: 'preview-experience',
-      items: [
-        {
-          companyLink: {
-            label: 'Visit Sleipner Motor',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.sleipnergroup.com/',
-          },
-          company: 'Sleipner Motor',
-          id: 'sleipner',
-          period: '2026 -',
-          role: 'Full Stack Developer',
-          summary: richText(
-            'TypeScript, Next.js, Python and integrations with legacy systems. Building new interfaces and modernizing infrastructure.',
-          ),
-        },
-        {
-          companyLink: {
-            label: 'Visit SpareBank 1 Utvikling',
-            newTab: true,
-            type: 'custom',
-            url: 'https://sparebank1.dev/',
-          },
-          company: 'SpareBank 1 Utvikling',
-          id: 'sparebank1',
-          period: '2023 - 2025',
-          role: 'Full Stack Developer',
-          summary: richText(
-            'Built critical banking services with React and TypeScript on the frontend, Kotlin and Spring Boot on the backend, and AWS underneath.',
-          ),
-        },
-      ],
-      settings: {
-        spacing: 'regular',
-        surface: 'default',
-        width: 'content',
-      },
-    },
-    {
-      blockType: 'resources',
-      heading: 'Resources',
-      id: 'preview-resources',
-      items: [
-        {
-          id: 'larsen-skills',
-          links: [
-            {
-              id: 'larsen-skills-link',
-              label: 'View Larsen Skills',
-              newTab: true,
-              url: 'https://github.com/Stianlars1/larsen-skills',
-            },
-          ],
-          name: 'Larsen Skills',
-          description:
-            'Portable Agent Skills for interface design, motion, accessibility and prototyping.',
-        },
-        {
-          id: 'tinify-tools',
-          links: [
-            {
-              id: 'tinify-tools-link',
-              label: 'View Tinify developer tools',
-              newTab: true,
-              url: 'https://tinify.dev/mcp',
-            },
-          ],
-          name: 'Tinify developer tools',
-          description: 'Use Tinify from code, your editor or CI.',
-        },
-      ],
-      settings: {
-        anchor: 'resources',
-        spacing: 'generous',
-        surface: 'default',
-        width: 'wide',
-      },
-    },
-    {
-      blockType: 'openSourceProjects',
-      archiveLink: {
-        label: 'Browse all 13 packages on npm',
-        newTab: true,
-        type: 'custom',
-        url: 'https://www.npmjs.com/~stianlarsen',
-      },
-      heading: 'Open source',
-      id: 'preview-open-source',
-      initialVisible: 5,
-      introduction: richText(
-        'Public packages for interface work, developer tooling, Payload and product infrastructure.',
-      ),
-      items: [
-        {
-          id: 'payload-img-convert',
-          links: [
-            {
-              id: 'payload-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/payload-img-convert',
-            },
-          ],
-          name: 'payload-img-convert',
-        },
-        {
-          id: 'dbhost-cli',
-          links: [
-            {
-              id: 'dbhost-cli-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@dbhost-app/cli',
-            },
-          ],
-          name: '@dbhost-app/cli',
-        },
-        {
-          id: 'copy-to-clipboard',
-          links: [
-            {
-              id: 'copy-package-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/copy-to-clipboard',
-            },
-          ],
-          name: '@stianlarsen/copy-to-clipboard',
-        },
-        {
-          id: 'border-beam',
-          links: [
-            {
-              id: 'border-beam-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/border-beam',
-            },
-          ],
-          name: '@stianlarsen/border-beam',
-        },
-        {
-          id: 'meteors',
-          links: [
-            {
-              id: 'meteors-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/meteors',
-            },
-          ],
-          name: '@stianlarsen/meteors',
-        },
-        {
-          id: 'react-code-preview',
-          links: [
-            {
-              id: 'react-code-preview-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/react-code-preview',
-            },
-          ],
-          name: '@stianlarsen/react-code-preview',
-        },
-        {
-          id: 'react-fade-effects',
-          links: [
-            {
-              id: 'react-fade-effects-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/react-fade-effects',
-            },
-          ],
-          name: '@stianlarsen/react-fade-effects',
-        },
-        {
-          id: 'react-light-beam',
-          links: [
-            {
-              id: 'react-light-beam-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/react-light-beam',
-            },
-          ],
-          name: '@stianlarsen/react-light-beam',
-        },
-        {
-          id: 'react-package-paster',
-          links: [
-            {
-              id: 'react-package-paster-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/react-package-paster',
-            },
-          ],
-          name: '@stianlarsen/react-package-paster',
-        },
-        {
-          id: 'react-ui-kit',
-          links: [
-            {
-              id: 'react-ui-kit-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/@stianlarsen/react-ui-kit',
-            },
-          ],
-          name: '@stianlarsen/react-ui-kit',
-        },
-        {
-          id: 'react-gradient-animation',
-          links: [
-            {
-              id: 'react-gradient-animation-link',
-              label: 'Package',
-              newTab: true,
-              url: 'https://www.npmjs.com/package/react-gradient-animation',
-            },
-          ],
-          name: 'react-gradient-animation',
-        },
-      ],
-      settings: {
-        spacing: 'regular',
-        surface: 'default',
-        width: 'wide',
-      },
-      showAllLabel: 'Show all packages',
-      showLessLabel: 'Show fewer packages',
-    },
-    {
-      actions: [
-        {
-          id: 'contact-email',
-          link: {
-            label: 'stian.larsen@mac.com',
-            newTab: false,
-            type: 'custom',
-            url: 'mailto:stian.larsen@mac.com',
-          },
-        },
-      ],
-      blockType: 'contactCallToAction',
-      content: richText('Have a project in mind or want to say hello?'),
-      heading: "Let's talk.",
-      id: 'preview-contact',
-      settings: {
-        spacing: 'generous',
-        surface: 'subtle',
-        width: 'content',
-      },
-    },
+const openSourceItems = [
+  ['payload-img-convert', 'https://www.npmjs.com/package/payload-img-convert'],
+  ['@dbhost-app/cli', 'https://www.npmjs.com/package/@dbhost-app/cli'],
+  ['@stianlarsen/copy-to-clipboard', 'https://www.npmjs.com/package/@stianlarsen/copy-to-clipboard'],
+  ['@stianlarsen/border-beam', 'https://www.npmjs.com/package/@stianlarsen/border-beam'],
+  ['@stianlarsen/meteors', 'https://www.npmjs.com/package/@stianlarsen/meteors'],
+  ['@stianlarsen/react-code-preview', 'https://www.npmjs.com/package/@stianlarsen/react-code-preview'],
+  ['@stianlarsen/react-fade-effects', 'https://www.npmjs.com/package/@stianlarsen/react-fade-effects'],
+  ['@stianlarsen/react-light-beam', 'https://www.npmjs.com/package/@stianlarsen/react-light-beam'],
+  [
+    '@stianlarsen/react-package-paster',
+    'https://www.npmjs.com/package/@stianlarsen/react-package-paster',
   ],
-  meta: {
+  ['@stianlarsen/react-ui-kit', 'https://www.npmjs.com/package/@stianlarsen/react-ui-kit'],
+  ['react-gradient-animation', 'https://www.npmjs.com/package/react-gradient-animation'],
+].map(([name, url]) => ({
+  id: name.replace(/[^a-z0-9-]+/gi, '-'),
+  link: { newTab: true, page: null, type: 'custom' as const, url },
+  meta: 'npm',
+  title: name,
+}))
+
+const experienceItems = [
+  {
     description:
-      'Stian Larsen is a full stack developer and product maker in Norway, working across design, frontend and backend engineering.',
-    noIndex: false,
-    title: 'Home',
+      'TypeScript, Next.js, Python and integrations with legacy systems. Building new interfaces and modernizing infrastructure.',
+    id: 'sleipner',
+    link: {
+      newTab: true,
+      page: null,
+      type: 'custom' as const,
+      url: 'https://www.sleipnergroup.com/',
+    },
+    meta: '2026 -',
+    title: 'Full Stack Developer · Sleipner Motor',
   },
-  slug: 'home',
-  title: 'Home',
-  updatedAt: '2026-07-29T00:00:00.000Z',
-} as Page
+  {
+    description:
+      'Built critical banking services with React and TypeScript on the frontend, Kotlin and Spring Boot on the backend, and AWS underneath.',
+    id: 'sparebank1',
+    link: {
+      newTab: true,
+      page: null,
+      type: 'custom' as const,
+      url: 'https://sparebank1.dev/',
+    },
+    meta: '2023 - 2025',
+    title: 'Full Stack Developer · SpareBank 1 Utvikling',
+  },
+]
 
-const cloneBlockForPage = (
-  block: Page['layout'][number],
-  pageSlug: string,
-): Page['layout'][number] => {
-  const prefixIds = (value: unknown): unknown => {
-    if (Array.isArray(value)) {
-      return value.map(prefixIds)
-    }
+const selectedWorkItems = [
+  {
+    description: 'Company',
+    id: 'larsen-utvikling',
+    image: larsenUtviklingLogo,
+    link: {
+      newTab: true,
+      page: null,
+      type: 'custom' as const,
+      url: 'https://www.larsenutvikling.no',
+    },
+    title: 'Larsen Utvikling',
+  },
+  {
+    description: 'Product',
+    id: 'tinify',
+    image: tinifyLogo,
+    link: { newTab: true, page: null, type: 'custom' as const, url: 'https://tinify.dev' },
+    title: 'Tinify',
+  },
+  {
+    description: 'Product',
+    id: 'dbhost',
+    image: dbhostLogo,
+    link: { newTab: true, page: null, type: 'custom' as const, url: 'https://dbhost.app' },
+    title: 'DBHost',
+  },
+  {
+    description: 'Product',
+    id: 'spiss',
+    image: spissLogo,
+    link: { newTab: true, page: null, type: 'custom' as const, url: 'https://www.spiss.app' },
+    title: 'Spiss',
+  },
+]
 
-    if (!value || typeof value !== 'object') {
-      return value
-    }
+const macosAppItems = [
+  {
+    description: 'Menu bar control for your local dev servers',
+    id: 'station',
+    image: stationIcon,
+    link: {
+      newTab: true,
+      page: null,
+      type: 'custom' as const,
+      url: 'https://www.usestation.app',
+    },
+    meta: 'App',
+    title: 'Station',
+  },
+  {
+    description: 'Frame-accurate captures from any video file',
+    id: 'framesnapper',
+    image: frameSnapperIcon,
+    link: {
+      newTab: true,
+      page: null,
+      type: 'custom' as const,
+      url: 'https://www.framesnapper.app',
+    },
+    meta: 'App',
+    title: 'FrameSnapper',
+  },
+  {
+    description: 'Read and edit dotfiles without leaving Finder',
+    id: 'dotviewer',
+    image: dotViewerIcon,
+    link: { newTab: true, page: null, type: 'custom' as const, url: 'https://dotviewer.app' },
+    meta: 'App',
+    title: 'dotViewer',
+  },
+]
 
-    const record = value as Record<string, unknown>
-
-    if (
-      'createdAt' in record &&
-      'updatedAt' in record &&
-      ('filename' in record || 'url' in record)
-    ) {
-      return value
-    }
-
-    return Object.fromEntries(
-      Object.entries(record).map(([key, child]) => [
-        key,
-        key === 'id' && typeof child === 'string' ? `${pageSlug}-${child}` : prefixIds(child),
-      ]),
-    )
-  }
-
-  return prefixIds(structuredClone(block)) as Page['layout'][number]
+const contactCallToAction: LayoutBlock = {
+  blockType: 'callToAction',
+  heading: "Let's talk.",
+  id: 'cta',
+  link: {
+    label: 'stian.larsen@mac.com',
+    newTab: false,
+    page: null,
+    type: 'custom',
+    url: 'mailto:stian.larsen@mac.com',
+  },
+  settings: anchored('contact'),
+  text: 'Have a project in mind or want to say hello?',
 }
 
-const homeBlock = (blockType: Page['layout'][number]['blockType']) => {
-  const block = previewPage.layout.find((candidate) => candidate.blockType === blockType)
-
-  if (!block) {
-    throw new Error(`The preview homepage is missing its ${blockType} block`)
-  }
-
-  return block
-}
-
-const pageHero = (pageSlug: string, showIdentity: boolean) => {
-  const hero = cloneBlockForPage(homeBlock('hero'), pageSlug)
-
-  if (hero.blockType !== 'hero') {
-    throw new Error('Unable to create a page hero from the homepage hero')
-  }
-
-  return {
-    ...hero,
-    showIdentity,
-  }
-}
-
-const publishedPage = ({
+const page = ({
   id,
+  isHome = false,
   layout,
-  meta,
+  metaDescription,
   slug,
   title,
 }: {
   id: number
-  layout: Page['layout']
-  meta?: Page['meta']
+  isHome?: boolean
+  layout: Layout
+  metaDescription: string
   slug: string
   title: string
 }): Page =>
   ({
     _status: 'published',
-    createdAt: '2026-07-29T00:00:00.000Z',
+    createdAt: '2026-07-30T00:00:00.000Z',
     id,
-    isHome: false,
+    isHome,
     layout,
-    meta,
+    meta: {
+      description: metaDescription,
+      noIndex: false,
+      title,
+    },
     slug,
     title,
-    updatedAt: '2026-07-29T00:00:00.000Z',
+    updatedAt: '2026-07-30T00:00:00.000Z',
   }) as Page
 
-export const previewAboutPage = publishedPage({
+export const previewHomePage = page({
+  id: 1,
+  isHome: true,
+  layout: [
+    {
+      blockType: 'pageHeader',
+      description: null,
+      id: 'home-header',
+      settings: settingsDefault,
+      showIdentity: true,
+      title: 'Stian Larsen',
+    },
+    {
+      blockType: 'prose',
+      content: richText(
+        paragraph(
+          "I'm Stian, a full stack developer and product maker in Norway. I work across design, frontend and backend engineering - building useful web products and native macOS apps.",
+        ),
+        paragraph(
+          "My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination. Today I design and ship my own products under ",
+          { label: 'Larsen Utvikling', newTab: true, url: 'https://www.larsenutvikling.no' },
+          '.',
+        ),
+        paragraph(
+          'You can reach me at ',
+          { label: '@litehode', newTab: true, url: 'https://www.x.com/litehode' },
+          ', via ',
+          { label: 'email', url: 'mailto:stian.larsen@mac.com' },
+          ' or see my code on ',
+          { label: 'GitHub', newTab: true, url: 'https://github.com/Stianlars1' },
+          '.',
+        ),
+      ),
+      id: 'home-intro',
+      settings: settingsTight,
+    },
+    {
+      blockType: 'cardGrid',
+      heading: 'Selected work',
+      id: 'home-work',
+      items: selectedWorkItems,
+      settings: anchored('work'),
+    },
+    {
+      blockType: 'indexList',
+      heading: 'macOS applications',
+      id: 'home-apps',
+      items: macosAppItems,
+      settings: anchored('apps'),
+    },
+    {
+      blockType: 'indexList',
+      heading: 'Experience',
+      id: 'home-experience',
+      items: experienceItems,
+      settings: anchored('experience'),
+    },
+    {
+      blockType: 'indexList',
+      heading: 'Resources',
+      id: 'home-resources',
+      items: [
+        {
+          description:
+            'Portable Agent Skills for interface design, motion, accessibility and prototyping.',
+          id: 'larsen-skills',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1/larsen-skills',
+          },
+          meta: 'GitHub',
+          title: 'Larsen Skills',
+        },
+        {
+          description: 'Use Tinify from code, your editor or CI.',
+          id: 'tinify-tools',
+          link: { newTab: true, page: null, type: 'custom', url: 'https://tinify.dev/mcp' },
+          meta: 'Docs',
+          title: 'Tinify developer tools',
+        },
+      ],
+      settings: anchored('resources'),
+    },
+    {
+      blockType: 'indexList',
+      heading: 'Open source',
+      id: 'home-open-source',
+      initialVisible: 5,
+      items: openSourceItems,
+      settings: anchored('open-source'),
+      showAllLabel: 'Show all packages',
+      showLessLabel: 'Show fewer packages',
+    },
+    { ...contactCallToAction, id: 'home-cta' },
+  ],
+  metaDescription:
+    'Stian Larsen is a full stack developer and product maker in Norway, working across design, frontend and backend engineering.',
+  slug: 'home',
+  title: 'Home',
+})
+
+export const previewAboutPage = page({
   id: 2,
   layout: [
     {
-      ...pageHero('about', false),
-      body: richText(
-        'Today I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
-      ),
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [],
-        variant: 'identityContours',
-      },
-      headline: 'My journey into technology began with curiosity.',
+      blockType: 'pageHeader',
+      description: 'Full stack developer and product maker in Norway.',
+      id: 'about-header',
+      settings: settingsDefault,
+      showIdentity: false,
+      title: 'About',
     },
     {
-      blockType: 'mediaBlock',
+      blockType: 'prose',
+      content: richText(
+        paragraph(
+          "My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination.",
+        ),
+        paragraph(
+          'Today I work across design, frontend and backend engineering - building useful web products and native macOS apps under ',
+          { label: 'Larsen Utvikling', newTab: true, url: 'https://www.larsenutvikling.no' },
+          '.',
+        ),
+      ),
+      id: 'about-story',
+      settings: settingsTight,
+    },
+    {
+      blockType: 'figure',
       caption: 'Stian Larsen - full stack developer and product maker in Norway.',
       id: 'about-portrait',
-      media: portrait,
-      presentation: 'portrait',
-      settings: {
-        spacing: 'compact',
-        surface: 'default',
-        width: 'narrow',
-      },
+      image: portrait,
+      imageDark: null,
+      settings: settingsDefault,
+      size: 'small',
     },
     {
-      blockType: 'richTextIntroduction',
-      content: richText(
-        'Today, I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
-      ),
-      id: 'about-origin-story',
-      leadParagraph:
-        "My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination.",
-      presentation: 'editorial',
-      settings: {
-        spacing: 'regular',
-        surface: 'default',
-        width: 'narrow',
-      },
+      blockType: 'indexList',
+      heading: 'Experience',
+      id: 'about-experience',
+      items: experienceItems.map((item) => ({ ...item, id: `about-${item.id}` })),
+      settings: anchored('experience'),
     },
-    cloneBlockForPage(homeBlock('experienceTimeline'), 'about'),
-    cloneBlockForPage(homeBlock('contactCallToAction'), 'about'),
+    { ...contactCallToAction, id: 'about-cta' },
   ],
-  meta: {
-    description:
-      'I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
-    noIndex: false,
-    title: 'About',
-  },
+  metaDescription:
+    'I work across design, frontend and backend engineering - building useful web products and native macOS apps.',
   slug: 'about',
   title: 'About',
 })
 
-export const previewWorkPage = publishedPage({
+export const previewWorkPage = page({
   id: 3,
   layout: [
     {
-      actions: [],
-      blockType: 'hero',
-      body: richText(
+      blockType: 'pageHeader',
+      description:
         'Selected products, native apps and developer tools from my work across design and engineering.',
-      ),
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [],
-        variant: 'workArchive',
-      },
-      headline: 'Work across products, apps and open source.',
-      id: 'work-hero',
-      settings: {
-        spacing: 'generous',
-        surface: 'default',
-        width: 'content',
-      },
+      id: 'work-header',
+      settings: settingsDefault,
       showIdentity: false,
+      title: 'Work',
     },
     {
-      blockType: 'featureShowcase',
-      cards: [
-        {
-          description: 'Web products shaped across design, frontend and backend engineering.',
-          id: 'work-products',
-          scene: 'productFlow',
-          title: 'Products',
-          tokens: [],
-        },
-        {
-          description: 'Native tools built for focused desktop workflows.',
-          id: 'work-macos',
-          scene: 'macOSStage',
-          title: 'macOS apps',
-          tokens: [
-            { icon: stationIcon, id: 'work-macos-station', label: 'Station' },
-            { icon: frameSnapperIcon, id: 'work-macos-framesnapper', label: 'FrameSnapper' },
-            { icon: dotViewerIcon, id: 'work-macos-dotviewer', label: 'dotViewer' },
-          ],
-        },
-        {
-          description: 'Packages, skills and developer tools shared through GitHub and npm.',
-          id: 'work-open-source',
-          link: {
-            label: 'Browse npm packages',
-            newTab: true,
-            type: 'custom',
-            url: 'https://www.npmjs.com/~stianlarsen',
-          },
-          scene: 'resourceHub',
-          title: 'Open source',
-          tokens: [{ id: 'work-open-source-npm', label: 'npm' }],
-        },
-      ],
-      graphic: {
-        intensity: 'quiet',
-        motion: 'interaction',
-        tone: 'dark',
-        variant: 'productFlow',
-      },
-      heading: 'How the work takes shape.',
-      id: 'work-feature-showcase',
-      introduction: richText(
-        'Three connected parts of my work, each with its own craft and delivery path.',
-      ),
-      settings: {
-        spacing: 'regular',
-        surface: 'default',
-        width: 'wide',
-      },
+      blockType: 'indexList',
+      heading: 'Selected work',
+      id: 'work-selected',
+      items: selectedWorkItems.map(({ description, ...item }) => ({
+        ...item,
+        id: `work-${item.id}`,
+        meta: description,
+      })),
+      settings: anchored('selected-work'),
     },
     {
-      blockType: 'graphicTransition',
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        variant: 'inkToLight',
-      },
-      id: 'work-graphic-transition',
+      blockType: 'indexList',
+      heading: 'macOS applications',
+      id: 'work-apps',
+      items: macosAppItems.map((item) => ({ ...item, id: `work-${item.id}` })),
+      settings: anchored('apps'),
     },
-    cloneBlockForPage(homeBlock('selectedWork'), 'work'),
-    cloneBlockForPage(homeBlock('openSourceProjects'), 'work'),
-    cloneBlockForPage(homeBlock('contactCallToAction'), 'work'),
+    {
+      blockType: 'indexList',
+      heading: 'Open source',
+      id: 'work-open-source',
+      items: openSourceItems.map((item) => ({ ...item, id: `work-${item.id}` })),
+      settings: anchored('open-source'),
+    },
+    { ...contactCallToAction, id: 'work-cta' },
   ],
-  meta: {
-    description:
-      'Selected products, native macOS applications and open-source developer tools by Stian Larsen.',
-    noIndex: false,
-    title: 'Work',
-  },
+  metaDescription:
+    'Selected products, native macOS applications and open-source developer tools by Stian Larsen.',
   slug: 'work',
   title: 'Work',
 })
 
-export const previewAppsPage = publishedPage({
+export const previewResourcesPage = page({
   id: 4,
   layout: [
     {
-      actions: [],
-      blockType: 'hero',
-      body: richText('A selection of native macOS applications built around focused workflows.'),
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [
-          { icon: stationIcon, id: 'apps-hero-station', label: 'Station' },
-          { icon: frameSnapperIcon, id: 'apps-hero-framesnapper', label: 'FrameSnapper' },
-          { icon: dotViewerIcon, id: 'apps-hero-dotviewer', label: 'dotViewer' },
-        ],
-        variant: 'appWindows',
-      },
-      headline: 'Native macOS applications.',
-      id: 'apps-hero',
-      settings: {
-        spacing: 'generous',
-        surface: 'default',
-        width: 'content',
-      },
-      showIdentity: false,
-    },
-    cloneBlockForPage(homeBlock('macOSApplications'), 'apps'),
-    cloneBlockForPage(homeBlock('contactCallToAction'), 'apps'),
-  ],
-  meta: {
-    description: 'Native macOS applications built by Stian Larsen for focused workflows.',
-    noIndex: false,
-    title: 'Apps',
-  },
-  slug: 'apps',
-  title: 'Apps',
-})
-
-export const previewContactPage = publishedPage({
-  id: 5,
-  layout: [
-    {
-      actions: [
-        {
-          id: 'contact-email',
-          link: {
-            label: 'stian.larsen@mac.com',
-            newTab: false,
-            type: 'custom',
-            url: 'mailto:stian.larsen@mac.com',
-          },
-        },
-      ],
-      blockType: 'hero',
-      body: richText('Have a project in mind or want to say hello?'),
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [],
-        variant: 'contactSignal',
-      },
-      headline: "Let's talk.",
-      id: 'contact-hero',
-      settings: {
-        spacing: 'generous',
-        surface: 'default',
-        width: 'content',
-      },
-      showIdentity: false,
-    },
-  ],
-  meta: {
-    description: 'Have a project in mind or want to say hello?',
-    noIndex: false,
-    title: 'Contact',
-  },
-  slug: 'contact',
-  title: 'Contact',
-})
-
-export const previewResourcesPage = publishedPage({
-  id: 6,
-  layout: [
-    {
-      blockType: 'resourceHero',
+      blockType: 'pageHeader',
       description:
         'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
-      eyebrow: 'Developer tools',
-      graphic: {
-        intensity: 'quiet',
-        motion: 'once',
-        tone: 'dark',
-        tokens: [{ id: 'resources-hero-npm', label: 'npm' }],
-        variant: 'resourceRegistry',
-      },
-      id: 'resources-hero',
-      settings: {
-        spacing: 'generous',
-        surface: 'default',
-        width: 'wide',
-      },
-      title: 'Resources I build and share.',
+      id: 'resources-header',
+      settings: settingsDefault,
+      showIdentity: false,
+      title: 'Resources',
     },
     {
-      blockType: 'featuredResource',
+      blockType: 'indexList',
       command: 'npx skills add Stianlars1/larsen-skills',
       description:
         'Eight portable Agent Skills for interface design, motion, accessibility, visual analysis and prototyping.',
-      iconOnDark: larsenSkillsDarkLogo,
-      iconOnLight: larsenSkillsLightLogo,
+      heading: 'Larsen Skills',
       id: 'resources-larsen-skills',
-      links: [
+      items: [
         {
-          id: 'resources-larsen-skills-github',
-          label: 'View on GitHub',
-          newTab: true,
-          url: 'https://github.com/Stianlars1/larsen-skills',
+          id: 'larsen-skills-github',
+          image: larsenSkillsLightLogo,
+          imageDark: larsenSkillsDarkLogo,
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1/larsen-skills',
+          },
+          meta: 'GitHub',
+          title: 'View on GitHub',
         },
         {
-          id: 'resources-larsen-skills-install',
-          label: 'Read the installation guide',
-          newTab: true,
-          url: 'https://github.com/Stianlars1/larsen-skills#install',
+          id: 'larsen-skills-guide',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1/larsen-skills#install',
+          },
+          meta: 'Guide',
+          title: 'Read the installation guide',
         },
       ],
-      settings: {
-        anchor: 'larsen-skills',
-        spacing: 'regular',
-        surface: 'default',
-        width: 'wide',
-      },
-      tags: [
-        { id: 'resources-larsen-skills-interface', label: 'Interface' },
-        { id: 'resources-larsen-skills-motion', label: 'Motion' },
-        { id: 'resources-larsen-skills-accessibility', label: 'Accessibility' },
-        { id: 'resources-larsen-skills-prototyping', label: 'Prototyping' },
-      ],
-      title: 'Larsen Skills',
+      settings: anchored('larsen-skills'),
     },
     {
-      blockType: 'resourceLinks',
-      contentWidth: 'compact',
+      blockType: 'indexList',
       description: 'Use Tinify from code, your editor or CI.',
-      footer: {
-        label: 'See more projects',
-        newTab: false,
-        textAfter: 'I build for clients and my own initiatives.',
-        textBefore: 'These resources are open and built to be useful in everyday work.',
-        url: '/work',
-      },
-      headerIconOnDark: tinifyHighContrastDarkLogo,
-      headerIconOnLight: tinifyHighContrastLightLogo,
-      headerIconPlacement: 'start',
+      heading: 'Tinify developer tools',
       id: 'resources-tinify',
-      links: [
+      items: [
         {
-          category: 'MCP',
           command: 'npx -y @tinify-dev/mcp',
           description: 'Five image tools for Claude, Cursor, Codex and other MCP clients.',
-          id: 'resources-tinify-mcp',
-          newTab: true,
+          id: 'tinify-mcp',
+          link: { newTab: true, page: null, type: 'custom', url: 'https://tinify.dev/mcp' },
+          meta: 'MCP',
           title: 'MCP server',
-          url: 'https://tinify.dev/mcp',
         },
         {
-          category: 'NPM',
           command: 'npm install @tinify-dev/client',
-          description: 'A zero-dependency client for compression, resize, crop, convert and usage.',
-          id: 'resources-tinify-client',
-          newTab: true,
+          description:
+            'A zero-dependency client for compression, resize, crop, convert and usage.',
+          id: 'tinify-client',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://www.npmjs.com/package/@tinify-dev/client',
+          },
+          meta: 'npm',
           title: 'TypeScript client',
-          url: 'https://www.npmjs.com/package/@tinify-dev/client',
         },
         {
-          category: 'Plugin',
           command:
             '/plugin marketplace add Stianlars1/tinify-plugin\n/plugin install tinify@tinify',
           description: 'Tinify tools and a portable image skill bundled as a Claude plugin.',
-          id: 'resources-tinify-plugin',
-          newTab: true,
+          id: 'tinify-plugin',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1/tinify-plugin',
+          },
+          meta: 'Plugin',
           title: 'Claude plugin',
-          url: 'https://github.com/Stianlars1/tinify-plugin',
         },
         {
-          category: 'CI',
           command: 'uses: tinify-dev/compress-action@v1',
           description: 'Check or compress images in CI without hidden git pushes.',
-          id: 'resources-tinify-action',
-          newTab: true,
+          id: 'tinify-action',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1/tinify-compress-action',
+          },
+          meta: 'CI',
           title: 'GitHub Action',
-          url: 'https://github.com/Stianlars1/tinify-compress-action',
         },
       ],
-      settings: {
-        anchor: 'tinify',
-        spacing: 'regular',
-        surface: 'default',
-        width: 'wide',
-      },
-      showNumbers: true,
-      title: 'Tinify developer tools',
+      settings: anchored('tinify'),
+    },
+    {
+      blockType: 'prose',
+      content: richText(
+        paragraph(
+          'These resources are open and built to be useful in everyday work. ',
+          { label: 'See more projects', url: '/work' },
+          ' I build for clients and my own initiatives.',
+        ),
+      ),
+      id: 'resources-closing',
+      settings: settingsDefault,
     },
   ],
-  meta: {
-    description:
-      'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
-    noIndex: false,
-    title: 'Resources',
-  },
+  metaDescription:
+    'Open skills, plugins and tools for developers working with interfaces, AI agents and image handling.',
   slug: 'resources',
   title: 'Resources',
 })
 
+export const previewContactPage = page({
+  id: 5,
+  layout: [
+    {
+      blockType: 'pageHeader',
+      description: 'Have a project in mind or want to say hello?',
+      id: 'contact-header',
+      settings: settingsDefault,
+      showIdentity: false,
+      title: 'Contact',
+    },
+    {
+      blockType: 'callToAction',
+      heading: "Let's talk.",
+      id: 'contact-cta',
+      link: {
+        label: 'stian.larsen@mac.com',
+        newTab: false,
+        page: null,
+        type: 'custom',
+        url: 'mailto:stian.larsen@mac.com',
+      },
+      settings: settingsTight,
+      text: 'The fastest way to reach me is email.',
+    },
+    {
+      blockType: 'indexList',
+      heading: 'Elsewhere',
+      id: 'contact-elsewhere',
+      items: [
+        {
+          id: 'contact-linkedin',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://www.linkedin.com/in/stianlars1',
+          },
+          meta: 'stianlars1',
+          title: 'LinkedIn',
+        },
+        {
+          id: 'contact-github',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://github.com/Stianlars1',
+          },
+          meta: 'Stianlars1',
+          title: 'GitHub',
+        },
+        {
+          id: 'contact-instagram',
+          link: {
+            newTab: true,
+            page: null,
+            type: 'custom',
+            url: 'https://www.instagram.com/stianlarsen',
+          },
+          meta: 'stianlarsen',
+          title: 'Instagram',
+        },
+        {
+          id: 'contact-x',
+          link: { newTab: true, page: null, type: 'custom', url: 'https://www.x.com/litehode' },
+          meta: '@litehode',
+          title: 'X',
+        },
+        {
+          id: 'contact-cv',
+          link: { newTab: true, page: null, type: 'custom', url: '/resume.pdf' },
+          meta: 'PDF',
+          title: 'CV',
+        },
+      ],
+      settings: anchored('elsewhere'),
+    },
+  ],
+  metaDescription: 'Get in touch with Stian Larsen about projects, products or anything else.',
+  slug: 'contact',
+  title: 'Contact',
+})
+
 export const previewPages = [
-  previewPage,
+  previewHomePage,
   previewAboutPage,
   previewWorkPage,
-  previewAppsPage,
   previewResourcesPage,
   previewContactPage,
 ]

@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-variant="a">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Layout studies - stianlarsen v3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist', system-ui, sans-serif;
+    --font-mono: 'SF Mono', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --canvas: #0b0b0c;
+    --ink: #f3f3f2;
+    --muted: rgb(243 243 242 / 0.56);
+    --faint: rgb(243 243 242 / 0.34);
+    --hairline: rgb(243 243 242 / 0.10);
+    --hairline-strong: rgb(243 243 242 / 0.18);
+    --surface: rgb(243 243 242 / 0.035);
+    --surface-hover: rgb(243 243 242 / 0.065);
+    --accent: #6ecab8;
+
+    --shell: 1120px;
+    --measure: 62ch;
+    --radius: 10px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  html[data-theme='light'] {
+    --canvas: #fbfbfa;
+    --ink: #101011;
+    --muted: rgb(16 16 17 / 0.60);
+    --faint: rgb(16 16 17 / 0.38);
+    --hairline: rgb(16 16 17 / 0.10);
+    --hairline-strong: rgb(16 16 17 / 0.20);
+    --surface: rgb(16 16 17 / 0.028);
+    --surface-hover: rgb(16 16 17 / 0.055);
+    --accent: #2f8375;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 240ms var(--ease), color 240ms var(--ease);
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- shared type ---------- */
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 4.4vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -0.032em;
+    font-weight: 560;
+    max-width: 18ch;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+    font-weight: 560;
+  }
+
+  p { margin: 0; }
+  .lead { color: var(--muted); font-size: 16px; max-width: var(--measure); }
+  .body { color: var(--muted); max-width: var(--measure); }
+
+  /* ---------- chrome ---------- */
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-block: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: color-mix(in srgb, var(--canvas) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .topbar-inner {
+    width: 100%;
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .wordmark { font-weight: 560; letter-spacing: -0.01em; font-size: 14px; }
+  .topnav { display: flex; gap: 22px; font-size: 13.5px; color: var(--muted); }
+  .topnav a { transition: color 140ms var(--ease); }
+  .topnav a:hover { color: var(--ink); }
+
+  /* ---------- controls (study only) ---------- */
+
+  .studybar {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 60;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: color-mix(in srgb, var(--canvas) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.32);
+  }
+  .studybar button {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: -0.005em;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    transition: color 160ms var(--ease), background 160ms var(--ease);
+  }
+  .studybar button:hover { color: var(--ink); }
+  .studybar button[aria-pressed='true'] { color: var(--canvas); background: var(--ink); }
+  .studybar .sep { width: 1px; background: var(--hairline-strong); margin: 4px 4px; }
+
+  /* ---------- page shells ---------- */
+
+  main { padding-bottom: 140px; }
+
+  .shell {
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
+
+  /* section rhythm - shared by all three */
+  .sec { padding-block: 68px; border-top: 1px solid var(--hairline); }
+  .sec:first-of-type { border-top: 0; }
+  .sec-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+  .sec-note { color: var(--faint); font-size: 13.5px; max-width: 34ch; }
+
+  /* ===== A - centred single column ===== */
+  html[data-variant='a'] { --shell: 880px; }
+  html[data-variant='a'] .hero { padding-block: 92px 78px; }
+  html[data-variant='a'] .rail { display: none; }
+  html[data-variant='a'] .sec-note { display: none; }
+
+  /* ===== B - sticky rail ===== */
+  html[data-variant='b'] { --shell: 1160px; }
+  html[data-variant='b'] .shell {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 72px;
+    align-items: start;
+  }
+  html[data-variant='b'] .rail {
+    display: block;
+    position: sticky;
+    top: 96px;
+    padding-block: 92px 0;
+  }
+  html[data-variant='b'] .flow { min-width: 0; }
+  html[data-variant='b'] .hero { padding-block: 92px 78px; }
+  html[data-variant='b'] .hero-identity { display: none; }
+  html[data-variant='b'] .sec-note { display: none; }
+  html[data-variant='b'] h1 { font-size: clamp(34px, 3.4vw, 48px); }
+
+  /* ===== C - asymmetric editorial grid ===== */
+  html[data-variant='c'] { --shell: 1120px; }
+  html[data-variant='c'] .rail { display: none; }
+  html[data-variant='c'] .sec {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: 56px;
+  }
+  html[data-variant='c'] .sec-head {
+    margin-bottom: 0;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+  html[data-variant='c'] .hero {
+    display: block;
+    padding-block: 96px 78px;
+  }
+  html[data-variant='c'] h1 { max-width: 15ch; }
+
+  /* ---------- rail (variant B) ---------- */
+  .rail { }
+  .rail-id { display: flex; flex-direction: column; gap: 14px; }
+  .rail-name { font-weight: 560; letter-spacing: -0.012em; font-size: 15px; }
+  .rail-role { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); line-height: 1.5; }
+  .rail-heading {
+    margin-top: 38px;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .rail-index {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--hairline);
+  }
+  /* One continuous hairline for the whole list, one thumb that travels between
+     items. Per-item borders read as six disconnected marks; a single moving
+     thumb reads as position within one page. */
+  .rail-thumb {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 1px;
+    background: var(--ink);
+    transition: transform 420ms var(--ease), height 420ms var(--ease);
+  }
+  .rail-index a {
+    padding: 7px 0 7px 14px;
+    font-size: 13px;
+    color: var(--faint);
+    transition: color 180ms var(--ease);
+  }
+  .rail-index a:hover { color: var(--muted); }
+  .rail-index a[aria-current='true'] { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-thumb { transition: none; }
+  }
+  .rail-social { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .rail-social a { font-size: 12.5px; color: var(--faint); transition: color 140ms var(--ease); }
+  .rail-social a:hover { color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero { border-top: 0; }
+  .hero-identity { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 999px;
+    background: linear-gradient(150deg, var(--surface-hover), var(--surface));
+    border: 1px solid var(--hairline-strong);
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 13px; color: var(--faint);
+    flex: none;
+  }
+  .hero-identity-text { display: flex; flex-direction: column; gap: 2px; }
+  .hero-identity-name { font-weight: 560; font-size: 14.5px; letter-spacing: -0.01em; }
+  .hero-identity-role { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); }
+  .hero h1 { margin-bottom: 22px; }
+  .hero-actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease), transform 160ms var(--ease);
+  }
+  .chip:hover { color: var(--ink); border-color: var(--hairline-strong); background: var(--surface-hover); transform: translateY(-1px); }
+  .chip.primary { background: var(--ink); color: var(--canvas); border-color: transparent; }
+  .chip.primary:hover { background: var(--ink); opacity: 0.9; }
+
+  /* ---------- work cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 200ms var(--ease), background 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .card:hover { border-color: var(--hairline-strong); background: var(--surface-hover); transform: translateY(-2px); }
+  .card-mark {
+    width: 34px; height: 34px; border-radius: 8px; flex: none;
+    display: grid; place-items: center;
+    background: var(--ink); color: var(--canvas);
+    font-weight: 600; font-size: 14px; letter-spacing: -0.02em;
+  }
+  .card-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .card-title { font-size: 14.5px; font-weight: 540; letter-spacing: -0.008em; }
+  .card-meta { font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.04em; text-transform: uppercase; }
+  .card-arrow { margin-left: auto; color: var(--faint); font-size: 13px; transition: color 200ms var(--ease), transform 200ms var(--ease); }
+  .card:hover .card-arrow { color: var(--ink); transform: translate(2px, -2px); }
+
+  /* ---------- rows ---------- */
+  .rows { border-top: 1px solid var(--hairline); }
+  .row {
+    display: flex; align-items: baseline; gap: 18px;
+    padding: 15px 10px;
+    margin-inline: -10px;
+    border-radius: 6px;
+    border-bottom: 1px solid var(--hairline);
+    transition: background 180ms var(--ease);
+  }
+  /* Background only - shifting padding on hover reflows the text and reads as a
+     glitch rather than a response. */
+  .row:hover { background: var(--surface); }
+  .row-lead { font-size: 14.5px; font-weight: 500; letter-spacing: -0.008em; flex: none; }
+  .row-mono { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: -0.01em; }
+  .row-desc { color: var(--muted); font-size: 13.5px; min-width: 0; }
+  .row-arrow { display: inline-block; transition: transform 200ms var(--ease); }
+  .row:hover .row-arrow { transform: translate(2px, -2px); }
+  .row-tail { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.05em; text-transform: uppercase; flex: none; }
+  .row-when { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); width: 108px; flex: none; font-variant-numeric: tabular-nums; }
+  .row-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+  .exp-row { align-items: flex-start; padding-block: 20px; }
+
+  .more { margin-top: 18px; display: flex; gap: 20px; font-size: 13px; color: var(--faint); }
+  .more a { transition: color 140ms var(--ease); }
+  .more a:hover { color: var(--ink); }
+
+  /* ---------- contact ---------- */
+  .contact-inner { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  .contact-inner h2 { font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -0.026em; }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--hairline); padding-block: 34px; }
+  .footer-inner { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+  .footer-inner p { font-size: 12.5px; color: var(--faint); }
+  .footer-links { display: flex; gap: 18px; font-size: 12.5px; color: var(--faint); }
+  .footer-links a:hover { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    html[data-variant='b'] .shell,
+    html[data-variant='c'] .sec { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    html[data-variant='b'] .rail { position: static; padding-block: 78px 0; }
+    html[data-variant='c'] .sec-head { position: static; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="wordmark">Stian Larsen</span>
+    <nav class="topnav">
+      <a href="#">About</a><a href="#">Work</a><a href="#">Apps</a><a href="#">Resources</a><a href="#">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="page"></main>
+
+<div class="studybar">
+  <button data-variant="a" aria-pressed="true">A - Centred</button>
+  <button data-variant="b" aria-pressed="false">B - Rail</button>
+  <button data-variant="c" aria-pressed="false">C - Editorial</button>
+  <span class="sep"></span>
+  <button data-theme="dark" aria-pressed="true">Dark</button>
+  <button data-theme="light" aria-pressed="false">Light</button>
+</div>
+
+<script>
+const work = [
+  ['LU', 'Larsen Utvikling', 'Company'],
+  ['T', 'Tinify', 'Product'],
+  ['D', 'DBHost', 'Product'],
+  ['S', 'Spiss', 'Product'],
+];
+
+const apps = [
+  ['Station', 'Menu bar control for your local dev servers'],
+  ['FrameSnapper', 'Frame-accurate captures from any video file'],
+  ['dotViewer', 'Read and edit dotfiles without leaving Finder'],
+];
+
+const experience = [
+  ['2026 -', 'Full Stack Developer', 'Sleipner Motor', 'TypeScript, Next.js, Python and integrations with legacy systems. Building new interfaces and modernizing infrastructure.'],
+  ['2023 - 2025', 'Full Stack Developer', 'SpareBank 1 Utvikling', 'Built critical banking services with React and TypeScript on the frontend, Kotlin and Spring Boot on the backend, and AWS underneath.'],
+];
+
+const packages = [
+  ['payload-img-convert', 'Payload plugin'],
+  ['@dbhost-app/cli', 'CLI'],
+  ['@stianlarsen/copy-to-clipboard', 'React hook'],
+  ['@stianlarsen/border-beam', 'React component'],
+  ['@stianlarsen/meteors', 'React component'],
+];
+
+const sections = [
+  { id: 'today', eyebrow: 'Now', title: 'Today', note: 'Where I am and what I am building at the moment.', body: `
+      <p class="body">My journey into technology began in my father's hobby room, where tinkering with computers sparked a lifelong fascination. Today I design and ship my own products under Larsen Utvikling - native macOS apps, developer tooling and web products people rely on every day.</p>` },
+
+  { id: 'work', eyebrow: 'Selected', title: 'Work', note: 'Products and companies I design, build and maintain end to end.', body: `
+      <div class="cards">${work.map(([m, t, k]) => `
+        <a class="card" href="#">
+          <span class="card-mark">${m}</span>
+          <span class="card-text"><span class="card-title">${t}</span><span class="card-meta">${k}</span></span>
+          <span class="card-arrow">&#8599;</span>
+        </a>`).join('')}
+      </div>` },
+
+  { id: 'apps', eyebrow: 'Native', title: 'macOS applications', note: 'Small, sharp tools built in Swift for my own daily workflow.', body: `
+      <div class="rows">${apps.map(([n, d]) => `
+        <a class="row" href="#">
+          <span class="row-lead">${n}</span>
+          <span class="row-desc">${d}</span>
+          <span class="row-tail">App <span class="row-arrow">&#8599;</span></span>
+        </a>`).join('')}
+      </div>` },
+
+  { id: 'experience', eyebrow: 'Track record', title: 'Experience', note: 'Roles where I have shipped production systems at scale.', body: `
+      <div class="rows">${experience.map(([when, role, org, desc]) => `
+        <div class="row exp-row">
+          <span class="row-when">${when}</span>
+          <span class="row-stack">
+            <span class="row-lead">${role} &middot; ${org}</span>
+            <span class="row-desc">${desc}</span>
+          </span>
+        </div>`).join('')}
+      </div>` },
+
+  { id: 'open-source', eyebrow: 'Packages', title: 'Open source', note: 'Public packages for interface work, developer tooling and Payload.', body: `
+      <div class="rows">${packages.map(([n, k]) => `
+        <a class="row" href="#">
+          <span class="row-lead row-mono">${n}</span>
+          <span class="row-tail">${k} <span class="row-arrow">&#8599;</span></span>
+        </a>`).join('')}
+      </div>
+      <div class="more"><a href="#">Show all packages (11)</a><a href="#">Browse on npm &#8599;</a></div>` },
+];
+
+const hero = `
+  <section class="sec hero">
+    <div class="hero-identity">
+      <span class="avatar">SL</span>
+      <span class="hero-identity-text">
+        <span class="hero-identity-name">Stian Larsen</span>
+        <span class="hero-identity-role">Full Stack Developer &middot; Norway</span>
+      </span>
+    </div>
+    <p class="eyebrow" style="margin-bottom:18px">Full stack developer - Norway</p>
+    <h1>I'm Stian, a full stack developer and product maker in Norway.</h1>
+    <p class="lead">I work across design, frontend and backend engineering - building useful web products and native macOS apps.</p>
+    <div class="hero-actions">
+      <a class="chip primary" href="#">See selected work</a>
+      <a class="chip" href="#">GitHub</a>
+      <a class="chip" href="#">LinkedIn</a>
+      <a class="chip" href="#">CV</a>
+    </div>
+  </section>`;
+
+const contact = `
+  <section class="sec" id="contact">
+    <div class="sec-head">
+      <p class="eyebrow">Contact</p>
+      <h2>Get in touch</h2>
+      <p class="sec-note">Open for freelance work, product collaboration and interesting problems.</p>
+    </div>
+    <div class="contact-inner">
+      <h2>Let's talk.</h2>
+      <p class="body">Have a project in mind or want to say hello?</p>
+      <a class="chip primary" href="#">stian.larsen@mac.com</a>
+    </div>
+  </section>`;
+
+const rail = `
+  <aside class="rail">
+    <div class="rail-id">
+      <span class="avatar">SL</span>
+      <span class="rail-name">Stian Larsen</span>
+      <span class="rail-role">Full Stack Developer<br />Norway</span>
+    </div>
+    <p class="rail-heading">On this page</p>
+    <nav class="rail-index">
+      <span class="rail-thumb"></span>
+      <a href="#today" aria-current="true">Today</a>
+      <a href="#work">Work</a>
+      <a href="#apps">macOS applications</a>
+      <a href="#experience">Experience</a>
+      <a href="#open-source">Open source</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="rail-social">
+      <a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a><a href="#">Email</a><a href="#">CV</a>
+    </div>
+  </aside>`;
+
+const body = sections.map((s) => `
+  <section class="sec" id="${s.id}">
+    <div class="sec-head">
+      <p class="eyebrow">${s.eyebrow}</p>
+      <h2>${s.title}</h2>
+      <p class="sec-note">${s.note}</p>
+    </div>
+    <div class="sec-body">${s.body}</div>
+  </section>`).join('');
+
+document.getElementById('page').innerHTML = `
+  <div class="shell">
+    ${rail}
+    <div class="flow">${hero}${body}${contact}</div>
+  </div>
+  <footer class="shell" style="display:block">
+    <div class="footer-inner">
+      <p>&copy; 2026 Stian Larsen - Larsen Utvikling</p>
+      <div class="footer-links"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Email</a></div>
+    </div>
+  </footer>`;
+
+/*
+  Scrollspy drives both the active label and the thumb. Reading "which section
+  am I in" off scroll position rather than IntersectionObserver keeps it
+  deterministic: the answer is always the last section whose top has passed the
+  header, with no dependence on element height or observer thresholds.
+*/
+const railLinks = [...document.querySelectorAll('.rail-index a')];
+const thumb = document.querySelector('.rail-thumb');
+const targets = railLinks.map((a) => document.querySelector(a.getAttribute('href')));
+
+function syncRail() {
+  const line = window.scrollY + 160;
+  let active = 0;
+  targets.forEach((el, i) => { if (el && el.offsetTop <= line) active = i; });
+
+  /*
+    The final section starts below the deepest reachable scroll position, so the
+    threshold above can never select it. At the bottom of the page the answer is
+    unambiguous: the last section is the one being read.
+  */
+  const atBottom = window.scrollY + window.innerHeight >= document.body.scrollHeight - 2;
+  if (atBottom) active = targets.length - 1;
+
+  railLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === active)));
+
+  const el = railLinks[active];
+  if (thumb && el) {
+    thumb.style.height = `${el.offsetHeight}px`;
+    thumb.style.transform = `translateY(${el.offsetTop}px)`;
+  }
+}
+
+let queued = false;
+addEventListener('scroll', () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; syncRail(); });
+}, { passive: true });
+addEventListener('resize', syncRail);
+syncRail();
+
+document.querySelectorAll('.rail-index a, .topnav a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', (event) => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    scrollTo({ top: target.offsetTop - 96, behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.studybar button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const group = btn.dataset.variant ? 'variant' : 'theme';
+    const value = btn.dataset.variant ?? btn.dataset.theme;
+    document.documentElement.dataset[group] = value;
+    document.querySelectorAll(`.studybar button[data-${group}]`).forEach((b) => {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    syncRail();
+  });
+});
+</script>
+</body>
+</html>

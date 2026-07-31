@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react'
+
+import { PageChrome } from '@/components/site/PageChrome'
+import { SiteFooter } from '@/components/site/SiteFooter'
+import { ThemeScript } from '@/components/site/ThemeScript'
+import { resolveCMSLink } from '@/lib/cms/links'
+import type { Navigation, SiteSetting } from '@/payload-types'
+
+type SiteShellProps = {
+  children: ReactNode
+  isHome?: boolean
+  navigation: Navigation
+  settings: SiteSetting
+}
+
+export function SiteShell({ children, isHome = false, navigation, settings }: SiteShellProps) {
+  const links = (navigation.items ?? [])
+    .map((item) => resolveCMSLink(item.link))
+    .filter((link): link is NonNullable<typeof link> => Boolean(link))
+    .map((link) => ({ href: link.href, label: link.label }))
+  const showToggle = settings.theme?.allowSwitching !== false
+
+  return (
+    <>
+      <ThemeScript defaultTheme={settings.theme?.defaultTheme ?? 'system'} />
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <div className="page">
+        <PageChrome position="top" showBack={!isHome} showToggle={showToggle} />
+        <main className="page-main" id="main-content">
+          {children}
+        </main>
+        {!isHome ? <PageChrome position="bottom" /> : null}
+        <SiteFooter links={links} name={settings.siteName} />
+      </div>
+    </>
+  )
+}

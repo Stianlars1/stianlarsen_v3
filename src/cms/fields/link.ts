@@ -57,6 +57,47 @@ export const linkField = ({
   ],
 })
 
+/* A link destination without a label — for rows and cards whose visible text
+   is their title. */
+export const linkTargetField = ({ name = 'link' }: { name?: string } = {}): Field => ({
+  name,
+  label: 'Link',
+  type: 'group',
+  fields: [
+    {
+      name: 'type',
+      type: 'radio',
+      defaultValue: 'custom',
+      options: [
+        { label: 'CMS page', value: 'page' },
+        { label: 'Custom URL', value: 'custom' },
+      ],
+    },
+    {
+      name: 'page',
+      type: 'relationship',
+      relationTo: 'pages',
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'page',
+      },
+    },
+    {
+      name: 'url',
+      type: 'text',
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'custom',
+        placeholder: 'https://example.com or /path',
+      },
+    },
+    {
+      name: 'newTab',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Open in a new tab',
+    },
+  ],
+})
+
 export const simpleLinkFields = (): Field[] => [
   {
     name: 'label',

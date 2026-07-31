@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
-import { SiteFrame } from '@/components/site/SiteFrame'
+import { SiteShell } from '@/components/site/SiteShell'
 import { getPublishedSiteData } from '@/lib/cms/data'
 import { resolveMedia } from '@/lib/cms/media'
 
@@ -49,17 +49,13 @@ export default async function CMSPage({ params }: PageProps) {
     notFound()
   }
 
-  const hero = data.page.layout.find((block) => block.blockType === 'hero')
-  const showIdentity = hero?.blockType === 'hero' && hero.showIdentity !== false
-
   return (
-    <SiteFrame
-      footer={data.footer}
+    <SiteShell
+      isHome={Boolean(data.page.isHome)}
       navigation={data.navigation}
       settings={data.settings}
-      showIdentity={showIdentity}
     >
-      <BlockRenderer blocks={data.page.layout} />
-    </SiteFrame>
+      <BlockRenderer blocks={data.page.layout} settings={data.settings} />
+    </SiteShell>
   )
 }

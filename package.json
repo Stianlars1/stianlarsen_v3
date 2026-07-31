@@ -25,11 +25,13 @@
     "@payloadcms/storage-vercel-blob": "3.86.0",
     "cross-env": "^10.1.0",
     "graphql": "^16.12.0",
+    "hast-util-to-jsx-runtime": "^2.3.6",
     "next": "16.2.12",
     "payload": "3.86.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sharp": "0.35.3"
+    "sharp": "0.35.3",
+    "shiki": "^4.3.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
