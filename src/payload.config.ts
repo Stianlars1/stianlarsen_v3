@@ -14,11 +14,6 @@ import { SiteSettings } from '@/cms/globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-const serverURL =
-  process.env.NEXT_PUBLIC_SERVER_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined)
 
 export default buildConfig({
   admin: {
@@ -59,7 +54,12 @@ export default buildConfig({
     }),
   ],
   secret: process.env.PAYLOAD_SECRET || '',
-  serverURL,
+  /* No serverURL on purpose. Payload prefixes every admin REST call with it, so
+     a value that does not match the origin the admin is served from (a custom
+     domain, a *.vercel.app URL, a preview deployment) sends those calls
+     cross-origin and the upload drawers hang. Leaving it undefined keeps every
+     admin request relative and therefore correct on all of them. Absolute URLs
+     for page metadata come from NEXT_PUBLIC_SERVER_URL in the frontend layout. */
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
