@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 
+import { siteURL } from '@/lib/site-url'
+
 import './styles.css'
 
 const geistSans = localFont({
@@ -18,14 +20,8 @@ const geistMono = localFont({
   weight: '100 900',
 })
 
-const publicURL =
-  process.env.NEXT_PUBLIC_SERVER_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3000')
-
 export const metadata: Metadata = {
-  metadataBase: new URL(publicURL),
+  metadataBase: siteURL,
   title: {
     default: 'Stian Larsen',
     template: '%s - Stian Larsen',

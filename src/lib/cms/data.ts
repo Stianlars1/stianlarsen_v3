@@ -10,6 +10,22 @@ export type SiteData = {
   settings: SiteSetting
 }
 
+/* Every published page, for the sitemap. Pages marked "no index" are excluded
+   so the sitemap never advertises something the page itself asks to hide. */
+export const getPublishedPages = cache(async (): Promise<Page[]> => {
+  const payload = await getPayload({ config })
+
+  const pages = await payload.find({
+    collection: 'pages',
+    depth: 0,
+    draft: false,
+    pagination: false,
+    where: { _status: { equals: 'published' } },
+  })
+
+  return pages.docs.filter((page) => !page.meta?.noIndex)
+})
+
 export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteData | null> => {
   const payload = await getPayload({ config })
 
