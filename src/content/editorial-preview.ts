@@ -113,7 +113,7 @@ export const previewSettings = {
         newTab: false,
         url: 'mailto:stian.larsen@mac.com',
       },
-      { id: 'x', label: '@litehode', newTab: true, url: 'https://www.x.com/litehode' },
+      { id: 'x', label: '@stianlarsen_', newTab: true, url: 'https://www.x.com/stianlarsen_' },
       { id: 'cv', label: 'CV', newTab: true, url: '/resume.pdf' },
     ],
     location: 'Norway',
@@ -330,7 +330,7 @@ export const previewHomePage = page({
         ),
         paragraph(
           'You can reach me at ',
-          { label: '@litehode', newTab: true, url: 'https://www.x.com/litehode' },
+          { label: '@stianlarsen_', newTab: true, url: 'https://www.x.com/stianlarsen_' },
           ', via ',
           { label: 'email', url: 'mailto:stian.larsen@mac.com' },
           ' or see my code on ',
@@ -692,8 +692,8 @@ export const previewContactPage = page({
         },
         {
           id: 'contact-x',
-          link: { newTab: true, page: null, type: 'custom', url: 'https://www.x.com/litehode' },
-          meta: '@litehode',
+          link: { newTab: true, page: null, type: 'custom', url: 'https://www.x.com/stianlarsen_' },
+          meta: '@stianlarsen_',
           title: 'X',
         },
         {
