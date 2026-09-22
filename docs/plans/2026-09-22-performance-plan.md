@@ -5,8 +5,10 @@ Docs used: the version-matched Next docs bundled in `node_modules/next/dist/docs
 Revalidating, Instant navigation, `instant` segment config, Prefetching, Image), plus the installed
 Payload and `@payloadcms/storage-vercel-blob` source.
 
-Status (2026-09-22): **§0, Phase 0, Phase 1 Path A and Phase 2.1–2.2 are implemented** (branch
-`perf/instant-navigation`). §7 lists what was verified, the post-deploy checks, and what is left.
+Status (2026-09-22): **§0, Phase 0, Phase 1 Path A and Phase 2.1–2.2 are live** (deployed from
+`main` @ `9d2585d`). **Phase 3, Phase 4 and Speed Insights are done on `feat/seo-and-polish`**, and
+scheduled publishing is removed. Path B is ready on `perf/cache-components` but should not ship yet.
+§7 logs the first round and §8 the second.
 
 ---
 
@@ -442,3 +444,51 @@ needed.
 1.7 (shell into layout), 2.3/2.4, Phase 3 (SEO: home title, OG cards, icons, JSON-LD), Phase 4
 (Turbopack), Phase 5 (features), the `schedulePublish` runner, and apex → www 308 (Vercel Domains
 setting).
+
+## 8. Second round (2026-09-22, branch `feat/seo-and-polish`)
+
+Deployed: round one went live as `dpl_75zf8j6zzBAJc7tbseKimMcDnrDs` (arn1). Measured on production:
+pages 28–31 ms at the edge (`PRERENDER`/`HIT`), prefetch payloads 13–24 KB (were 206 B), cold
+optimized images 0.37–0.59 s (were 3.6 s), `/admin/login` 137–167 ms (was ~2 s).
+
+### Done
+
+- **Scheduled publishing removed.** Nothing ran Payload's job queue on Vercel, so scheduled
+  publishes never fired. Removing `schedulePublish` removes the only job task and with it the
+  `payload-jobs` collection. Migration `20260922_193649_remove_schedule_publish` **drops**
+  `payload_jobs`, `payload_jobs_log` and their three enums (tested up/down/up on scratch).
+  `/api/payload-jobs/run` now returns 404.
+- **Phase 3 (SEO):**
+  - One title for `<title>`, `og:title` and `twitter:title` (`src/lib/cms/seo.ts`). Home reads
+    "Stian Larsen - Full Stack Developer" (was "Home - Stian Larsen").
+  - `og:locale` `en_US`, `summary_large_image`, `twitter:creator`/`site` taken from the X link.
+  - Share cards: `app/(frontend)/og/[slug]/route.tsx`, 1200×630, prerendered (●), tagged `cms`,
+    Geist 400/500 as static TTFs in `src/assets/fonts` (traced into the function). A CMS meta
+    image still wins. The `og:image` URL carries `?v=<fingerprint>` of the card content; every
+    fingerprint is served from the one prerendered card (`x-nextjs-cache: HIT`).
+  - Heading clamps to 1 line and description to 3 (4 on home), so a 180-character description
+    cannot overflow.
+  - JSON-LD: `ProfilePage` (mainEntity Person) on `/about`, `BreadcrumbList` on subpages.
+  - Icons from the original 1200 px avatar: `favicon.ico` 16/32/48 PNG frames (7 KB, was 34 KB),
+    `(frontend)/icon.png` 192 px, `(frontend)/apple-icon.png` 180 px on the canvas colour. No SVG:
+    the avatar is raster.
+- **Speed Insights:** `@vercel/speed-insights` 2.0.0 in the frontend layout (already enabled on
+  the project; `/_vercel/speed-insights/script.js` returns 200 in production).
+- **Phase 4 (Turbopack):** `--webpack` dropped from `dev` and `build`. Local build step 36 s → 14 s,
+  no compile warnings, same route table. Traced function sizes grow: pages +2%, OG/API +6%,
+  admin +16%. `next dev` is ready in 0.3 s and serves pages, cards, admin and API.
+
+### Path B, prepared but not merged (`perf/cache-components`)
+
+`cacheComponents: true`, `'use cache'` + `cacheTag(cms)` + `cacheLife('max')` getters, and the share
+card caches its finished PNG. Verified locally: pages have no postponed state (fully static),
+unknown slugs still return 404, cards are static, admin renders, client navigation is 27 ms.
+**Hold it** until Payload closes [#15893](https://github.com/payloadcms/payload/issues/15893)
+(duplicate drafts on "Create New" with autosave, Vercel only) and
+[#16270](https://github.com/payloadcms/payload/issues/16270) (media selection reloads the edit view
+and loses changes). Both are open as of 2026-09-22 and neither can be reproduced without a login.
+
+### Not done
+
+- **Apex → www 308.** `stianlarsen.com` is a domain-level **307**. Changing it via `vercel api`
+  was blocked by the auto-mode permission guard (domain changes). Set it in Vercel → Domains.
