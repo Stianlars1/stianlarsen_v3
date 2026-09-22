@@ -26,6 +26,10 @@ export const toInternalPath = (href: string): string | null => {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
+/* Where a page lives: the home page at the root, every other page at its slug. */
+export const pagePath = (page: Pick<Page, 'isHome' | 'slug'>) =>
+  page.isHome ? '/' : `/${page.slug}`
+
 export type ResolvedLink = {
   href: string
   label: string
@@ -47,7 +51,7 @@ export const resolveCMSLink = (value?: CMSLinkValue | null): ResolvedLink | null
 
   if (value.type === 'page' && typeof value.page === 'object' && value.page) {
     return {
-      href: value.page.isHome ? '/' : `/${value.page.slug}`,
+      href: pagePath(value.page),
       label: value.label,
       newTab: Boolean(value.newTab),
     }
@@ -63,4 +67,3 @@ export const resolveCMSLink = (value?: CMSLinkValue | null): ResolvedLink | null
 
   return null
 }
-

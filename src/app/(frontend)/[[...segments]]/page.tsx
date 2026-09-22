@@ -5,7 +5,9 @@ import { BlockRenderer } from '@/components/blocks/BlockRenderer'
 import { SiteShell } from '@/components/site/SiteShell'
 import { StructuredData } from '@/components/site/StructuredData'
 import { getPublishedPages, getPublishedSiteData } from '@/lib/cms/data'
+import { pagePath } from '@/lib/cms/links'
 import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
+import { pageTitle, SHARE_CARD_SIZE, shareCardPath, xHandle } from '@/lib/cms/seo'
 import { absoluteURL } from '@/lib/site-url'
 
 type PageProps = {
@@ -40,13 +42,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const { page, settings } = data
-  const image = resolveMedia(page.meta?.image)
-  const title = page.meta?.title || page.title
+  const title = pageTitle(page, settings)
   const description = page.meta?.description ?? undefined
-  const canonical = absoluteURL(page.isHome ? '/' : `/${page.slug}`)
-  const images = image?.url
-    ? [{ alt: image.alt, url: absoluteURL(resolveMediaSource(image)) }]
-    : undefined
+  const canonical = absoluteURL(pagePath(page))
+  const handle = xHandle(settings)
+
+  /* An image chosen in the CMS wins; otherwise the page gets its generated
+     share card (og/[slug]/route.tsx). */
+  const image = resolveMedia(page.meta?.image)
+  const images = image
+    ? [
+        {
+          alt: image.alt,
+          height: image.height ?? undefined,
+          url: absoluteURL(resolveMediaSource(image)),
+          width: image.width ?? undefined,
+        },
+      ]
+    : [
+        {
+          alt: title,
+          type: 'image/png',
+          url: absoluteURL(shareCardPath(page, settings)),
+          ...SHARE_CARD_SIZE,
+        },
+      ]
 
   return {
     alternates: { canonical },
@@ -54,18 +74,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       description,
       images,
-      locale: 'en',
+      locale: 'en_US',
       siteName: settings.siteName,
       title,
       type: 'website',
       url: canonical,
     },
     robots: page.meta?.noIndex ? { follow: false, index: false } : undefined,
-    title,
+    title: { absolute: title },
     twitter: {
-      card: images ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
+      creator: handle,
       description,
       images,
+      site: handle,
       title,
     },
   }
