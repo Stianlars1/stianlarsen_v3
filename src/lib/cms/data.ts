@@ -1,7 +1,9 @@
 import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
+import { CMS_TAG } from '@/lib/cms/tags'
 import type { Navigation as NavigationData, Page, SiteSetting } from '@/payload-types'
 
 export type SiteData = {
@@ -10,27 +12,46 @@ export type SiteData = {
   settings: SiteSetting
 }
 
-/* Every published page, for the sitemap. Pages marked "no index" are excluded
-   so the sitemap never advertises something the page itself asks to hide. */
-export const getPublishedPages = cache(async (): Promise<Page[]> => {
-  const payload = await getPayload({ config })
+/* Every read is cached until a publish expires CMS_TAG (cms/hooks/revalidate.ts),
+   so the database is only touched at build time and when content changes.
 
-  const pages = await payload.find({
-    collection: 'pages',
-    depth: 0,
-    draft: false,
-    pagination: false,
-    where: { _status: { equals: 'published' } },
-  })
+   The data cache outlives deployments, so the deployment id is part of every
+   key: a new build never serves data shaped by the previous one — after a
+   Payload upgrade, say, when stored URLs or fields change. */
+const deployment = process.env.VERCEL_DEPLOYMENT_ID ?? 'local'
+const cacheOptions = { tags: [CMS_TAG] }
 
-  return pages.docs.filter((page) => !page.meta?.noIndex)
-})
+/* Every published page, noIndex ones included: they are still prerendered, and
+   the sitemap filters them out itself. */
+export const getPublishedPages = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
 
-export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteData | null> => {
-  const payload = await getPayload({ config })
+    const pages = await payload.find({
+      collection: 'pages',
+      depth: 0,
+      draft: false,
+      pagination: false,
+      select: {
+        isHome: true,
+        meta: { noIndex: true },
+        slug: true,
+        updatedAt: true,
+      },
+      where: { _status: { equals: 'published' } },
+    })
 
-  const [pages, settings, navigation] = await Promise.all([
-    payload.find({
+    return pages.docs
+  },
+  ['published-pages', deployment],
+  cacheOptions,
+)
+
+const getPage = unstable_cache(
+  async (slug: string | null): Promise<Page | null> => {
+    const payload = await getPayload({ config })
+
+    const pages = await payload.find({
       collection: 'pages',
       depth: 2,
       draft: false,
@@ -43,18 +64,40 @@ export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteDat
         : {
             and: [{ isHome: { equals: true } }, { _status: { equals: 'published' } }],
           },
-    }),
-    payload.findGlobal({
-      slug: 'site-settings',
-      depth: 2,
-    }),
-    payload.findGlobal({
-      slug: 'navigation',
-      depth: 2,
-    }),
-  ])
+    })
 
-  const page = pages.docs[0]
+    return pages.docs[0] ?? null
+  },
+  ['page', deployment],
+  cacheOptions,
+)
+
+const getSiteSettings = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({ slug: 'site-settings', depth: 2 })
+  },
+  ['site-settings', deployment],
+  cacheOptions,
+)
+
+const getNavigation = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({ slug: 'navigation', depth: 2 })
+  },
+  ['navigation', deployment],
+  cacheOptions,
+)
+
+/* React's cache on top dedupes the metadata and page renders of one request,
+   which would otherwise race each other to fill an empty data cache. */
+export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteData | null> => {
+  const [page, settings, navigation] = await Promise.all([
+    getPage(slug || null),
+    getSiteSettings(),
+    getNavigation(),
+  ])
 
   if (!page) {
     return null

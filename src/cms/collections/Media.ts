@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/cms/access'
+import { revalidateOnChange, revalidateOnDelete } from '@/cms/hooks/revalidate'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -12,6 +13,10 @@ export const Media: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'alt',
+  },
+  hooks: {
+    afterChange: [revalidateOnChange],
+    afterDelete: [revalidateOnDelete],
   },
   fields: [
     {

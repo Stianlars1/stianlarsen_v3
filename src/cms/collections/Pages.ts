@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/cms/access'
 import { pageBlocks } from '@/cms/blocks'
+import { revalidateOnDelete, revalidatePublished } from '@/cms/hooks/revalidate'
 
 const formatSlug = (value: string) =>
   value
@@ -26,6 +27,10 @@ export const Pages: CollectionConfig = {
     isHome: true,
     slug: true,
     title: true,
+  },
+  hooks: {
+    afterChange: [revalidatePublished],
+    afterDelete: [revalidateOnDelete],
   },
   fields: [
     {

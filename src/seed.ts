@@ -88,6 +88,11 @@ const withoutDocumentFields = <T extends object>(
   return data as Omit<T, 'createdAt' | 'id' | 'updatedAt'>
 }
 
+/* The seed runs outside Next, where the revalidation hooks have no cache to
+   expire and revalidateTag throws. A redeploy or the next publish refreshes the
+   site afterwards. */
+const context = { disableRevalidate: true }
+
 /* Blob storage appends a random suffix to stored filenames, so idempotency
    matches on the stable alt text rather than the filename. */
 const ensureMedia = async (asset: (typeof assets)[number]): Promise<Media> => {
@@ -108,6 +113,7 @@ const ensureMedia = async (asset: (typeof assets)[number]): Promise<Media> => {
 
   return payload.create({
     collection: 'media',
+    context,
     data: {
       alt: asset.alt,
     },
@@ -212,6 +218,7 @@ const ensurePage = async (pageData: ReturnType<typeof createPageData>): Promise<
     payload.logger.info(`Force-updating page: ${pageData.slug}`)
     return payload.update({
       collection: 'pages',
+      context,
       data: pageData,
       draft: false,
       id: existingPage.id,
@@ -221,6 +228,7 @@ const ensurePage = async (pageData: ReturnType<typeof createPageData>): Promise<
   payload.logger.info(`Creating missing page: ${pageData.slug}`)
   return payload.create({
     collection: 'pages',
+    context,
     data: pageData,
     draft: false,
   })
@@ -260,6 +268,7 @@ export const script = async (config: SanitizedConfig) => {
     const settings = withoutDocumentFields(structuredClone(previewSettings))
     await payload.updateGlobal({
       slug: 'site-settings',
+      context,
       data: {
         ...settings,
         identity: {
@@ -280,6 +289,7 @@ export const script = async (config: SanitizedConfig) => {
   if (forceSeed || (currentNavigation.items ?? []).length === 0) {
     await payload.updateGlobal({
       slug: 'navigation',
+      context,
       data: {
         items: pageDestinations.map(({ label, slug }) => ({
           id: `navigation-${slug}`,

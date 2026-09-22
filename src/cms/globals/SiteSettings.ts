@@ -2,12 +2,16 @@ import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '@/cms/access'
 import { simpleLinkFields } from '@/cms/fields/link'
+import { revalidateGlobal } from '@/cms/hooks/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   access: {
     read: () => true,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateGlobal],
   },
   fields: [
     {

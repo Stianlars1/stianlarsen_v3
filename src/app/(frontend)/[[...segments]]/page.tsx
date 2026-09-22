@@ -4,11 +4,9 @@ import { notFound } from 'next/navigation'
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
 import { SiteShell } from '@/components/site/SiteShell'
 import { StructuredData } from '@/components/site/StructuredData'
-import { getPublishedSiteData } from '@/lib/cms/data'
+import { getPublishedPages, getPublishedSiteData } from '@/lib/cms/data'
 import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
 import { absoluteURL } from '@/lib/site-url'
-
-export const dynamic = 'force-dynamic'
 
 type PageProps = {
   params: Promise<{
@@ -19,6 +17,16 @@ type PageProps = {
 const resolveSlug = async (params: PageProps['params']) => {
   const { segments } = await params
   return segments?.filter(Boolean).join('/')
+}
+
+/* Every published page is rendered at build and served from the CDN, which is
+   also what lets <Link> prefetch it whole. A page published later renders on
+   its first visit and is kept from then on; publishing in /admin expires them
+   all (cms/hooks/revalidate.ts). */
+export async function generateStaticParams() {
+  const pages = await getPublishedPages()
+
+  return pages.map((page) => ({ segments: page.isHome ? [''] : [page.slug] }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
