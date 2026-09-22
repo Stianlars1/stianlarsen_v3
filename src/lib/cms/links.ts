@@ -1,4 +1,30 @@
+import { siteURL } from '@/lib/site-url'
 import type { Page } from '@/payload-types'
+
+/* The in-app path for an href, or null when it has to stay a plain <a>:
+   other origins, mailto: and tel: leave the site, files like /resume.pdf are
+   served by the CDN rather than the router, and a bare #anchor scrolls in place.
+   Absolute links to this site fold back to a path, so a pasted full URL still
+   gets prefetching and client-side navigation. */
+export const toInternalPath = (href: string): string | null => {
+  if (href.startsWith('#')) {
+    return null
+  }
+
+  let url: URL
+
+  try {
+    url = new URL(href, siteURL)
+  } catch {
+    return null
+  }
+
+  if (url.origin !== siteURL.origin || /\.[a-z\d]+$/i.test(url.pathname)) {
+    return null
+  }
+
+  return `${url.pathname}${url.search}${url.hash}`
+}
 
 export type ResolvedLink = {
   href: string

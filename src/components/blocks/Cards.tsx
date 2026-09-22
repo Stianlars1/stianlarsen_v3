@@ -1,4 +1,5 @@
 import { BlockImage, type ThemedImage } from '@/components/blocks/BlockImage'
+import { SmartLink } from '@/components/site/SmartLink'
 
 export type CardItem = {
   id: string
@@ -6,6 +7,7 @@ export type CardItem = {
   description?: string | null
   href: string
   external?: boolean
+  internal?: boolean
   image?: ThemedImage | null
 }
 
@@ -22,10 +24,11 @@ export function Cards({ anchor, heading, items }: CardsProps) {
       <ul className="cards">
         {items.map((item) => (
           <li key={item.id}>
-            <a
+            <SmartLink
               className="card"
               href={item.href}
-              {...(item.external ? { rel: 'noreferrer', target: '_blank' } : {})}
+              internal={Boolean(item.internal)}
+              newTab={item.external}
             >
               {item.image ? (
                 <span className={`card-mark${item.image.dark ? ' themed-media' : ''}`}>
@@ -36,7 +39,7 @@ export function Cards({ anchor, heading, items }: CardsProps) {
                 <span className="card-title">{item.title}</span>
                 {item.description ? <span className="card-desc">{item.description}</span> : null}
               </span>
-            </a>
+            </SmartLink>
           </li>
         ))}
       </ul>

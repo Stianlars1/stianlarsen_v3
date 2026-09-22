@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { BlockImage, type ThemedImage } from '@/components/blocks/BlockImage'
 import { CommandChip } from '@/components/blocks/CommandChip'
+import { SmartLink } from '@/components/site/SmartLink'
 
 export type IndexListItem = {
   id: string
@@ -9,7 +10,10 @@ export type IndexListItem = {
   description?: string | null
   meta?: string | null
   href?: string | null
+  /* Opens in a new tab and shows the ↗ arrow. */
   external?: boolean
+  /* A page on this site: client-side navigation. */
+  internal?: boolean
   command?: string | null
   image?: ThemedImage | null
 }
@@ -44,13 +48,14 @@ export function IndexRow({ item }: { item: IndexListItem }) {
   return (
     <li className="index-item">
       {item.href ? (
-        <a
+        <SmartLink
           className={rowClass}
           href={item.href}
-          {...(item.external ? { rel: 'noreferrer', target: '_blank' } : {})}
+          internal={Boolean(item.internal)}
+          newTab={item.external}
         >
           {content}
-        </a>
+        </SmartLink>
       ) : (
         <div className={rowClass}>{content}</div>
       )}

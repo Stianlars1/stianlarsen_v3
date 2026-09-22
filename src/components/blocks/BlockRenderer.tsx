@@ -8,6 +8,7 @@ import { Figure } from '@/components/blocks/Figure'
 import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
 import { PageHeader } from '@/components/blocks/PageHeader'
 import { RichTextContent } from '@/components/blocks/RichTextContent'
+import { toInternalPath } from '@/lib/cms/links'
 import { resolveMedia, resolveMediaSource } from '@/lib/cms/media'
 import type { Media, Page, SiteSetting } from '@/payload-types'
 
@@ -20,20 +21,30 @@ type LinkTarget = {
   url?: string | null
 }
 
-const resolveTarget = (link?: LinkTarget | null): { href: string; newTab: boolean } | null => {
+type Target = { href: string; internal: boolean; newTab: boolean }
+
+const resolveTarget = (link?: LinkTarget | null): Target | null => {
+  const newTab = Boolean(link?.newTab)
+
   if (link?.type === 'page' && typeof link.page === 'object' && link.page) {
     return {
       href: link.page.isHome ? '/' : `/${link.page.slug}`,
-      newTab: Boolean(link.newTab),
+      internal: !newTab,
+      newTab,
     }
   }
 
   if (link?.url) {
-    return { href: link.url, newTab: Boolean(link.newTab) }
+    const path = toInternalPath(link.url)
+    return { href: path ?? link.url, internal: Boolean(path) && !newTab, newTab }
   }
 
   return null
 }
+
+/* How many blocks from the top count as "above the fold" when deciding which
+   figure is likely the largest paint and should load with the document. */
+const PRIORITY_BLOCK_WINDOW = 3
 
 const resolveImage = (value?: Media | number | null): { alt: string; url: string } | null => {
   const media = resolveMedia(value)
@@ -87,6 +98,7 @@ const toIndexItems = (items: Extract<Block, { blockType: 'indexList' }>['items']
       href: target?.href,
       id: item.id ?? `${item.title}-${index}`,
       image: resolveThemedImage(item),
+      internal: Boolean(target?.internal),
       meta: item.meta ?? null,
       title: item.title,
     }
@@ -101,7 +113,7 @@ function IdentityHeader({ settings, title }: { settings: SiteSetting; title: str
     <div className="identity">
       {portrait ? (
         <span className="identity-avatar">
-          <Image alt="" height={44} priority src={portrait.url} width={44} />
+          <Image alt="" height={44} loading="eager" src={portrait.url} width={44} />
         </span>
       ) : null}
       <div className="identity-text">
@@ -133,7 +145,11 @@ function BlockFrame({
 }
 
 export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings: SiteSetting }) {
-  return blocks.map((block) => {
+  const priorityFigure = blocks.findIndex(
+    (block, index) => block.blockType === 'figure' && index < PRIORITY_BLOCK_WINDOW,
+  )
+
+  return blocks.map((block, index) => {
     const key = block.id ?? block.blockType
 
     switch (block.blockType) {
@@ -179,6 +195,7 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
             href: target?.href ?? '#',
             id: item.id ?? `${item.title}-${index}`,
             image: resolveThemedImage(item),
+            internal: Boolean(target?.internal),
             title: item.title,
           }
         })
@@ -230,6 +247,7 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
                     }
                   : null
               }
+              priority={index === priorityFigure}
               size={block.size ?? 'full'}
             />
           </BlockFrame>
@@ -246,7 +264,7 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
           <BlockFrame block={block} key={key}>
             <CallToAction
               heading={block.heading}
-              link={{ href: target.href, label: block.link.label }}
+              link={{ ...target, label: block.link.label }}
               text={block.text}
             />
           </BlockFrame>
