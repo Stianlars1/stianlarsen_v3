@@ -13,8 +13,12 @@ const geistSans = localFont({
   weight: '100 900',
 })
 
+/* Mono is only used for code and command chips, which most pages never show
+   above the fold. Preloading it on every page competed with the first requests;
+   where a chip does appear early, `swap` shows the fallback until it lands. */
 const geistMono = localFont({
   display: 'swap',
+  preload: false,
   src: '../../../public/fonts/geist-mono.woff2',
   variable: '--font-mono',
   weight: '100 900',

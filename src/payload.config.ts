@@ -46,6 +46,11 @@ export default buildConfig({
       alwaysInsertFields: true,
       collections: {
         media: {
+          /* Media is public (read: () => true), so routing every file through
+             Payload only put a function, a database lookup and a Blob head()
+             call in front of each image — seconds on a cold start. With this
+             flag, file URLs point at the Blob CDN directly. */
+          disablePayloadAccessControl: true,
           prefix: '',
         },
       },
