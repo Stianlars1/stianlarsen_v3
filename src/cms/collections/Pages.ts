@@ -103,7 +103,6 @@ export const Pages: CollectionConfig = {
       autosave: {
         interval: 600,
       },
-      schedulePublish: true,
     },
     maxPerDoc: 30,
   },
