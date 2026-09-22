@@ -1,3 +1,4 @@
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
@@ -47,7 +48,11 @@ export default function FrontendLayout({ children }: { children: ReactNode }) {
       lang="en"
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Real-visitor Core Web Vitals, reported to the Vercel dashboard. */}
+        <SpeedInsights />
+      </body>
     </html>
   )
 }
