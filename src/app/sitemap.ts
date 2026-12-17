@@ -1,3 +1,4 @@
+import { products, productPath } from '@/lib/products'
 import type { MetadataRoute } from 'next'
 
 import { getPublishedPages } from '@/lib/cms/data'
@@ -10,7 +11,7 @@ import { absoluteURL } from '@/lib/site-url'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = await getPublishedPages()
 
-  return pages
+  const cms: MetadataRoute.Sitemap = pages
     .filter((page) => !page.meta?.noIndex)
     .map((page) => ({
       changeFrequency: page.isHome ? 'weekly' : 'monthly',
@@ -18,4 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: page.isHome ? 1 : 0.8,
       url: absoluteURL(page.isHome ? '/' : `/${page.slug}`),
     }))
+  return [
+    ...cms,
+    { url: absoluteURL('/products') },
+    ...products.map(({ slug }) => ({ url: absoluteURL(productPath(slug)) })),
+  ]
 }

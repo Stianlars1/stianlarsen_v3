@@ -224,6 +224,11 @@ a {
   padding-block: var(--page-top) var(--page-bottom);
 }
 
+.page--product {
+  --column: 960px;
+  --section-gap: 44px;
+}
+
 .page > * + *,
 .page-main > * + * {
   margin-block-start: var(--section-gap);

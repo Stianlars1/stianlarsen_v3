@@ -1,0 +1,141 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 68px);
+  align-items: start;
+}
+.identity {
+  position: sticky;
+  top: 36px;
+  & img {
+    margin-bottom: 20px;
+  }
+  & h1 {
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  & p {
+    margin-top: 12px;
+    text-wrap: pretty;
+  }
+  & dl {
+    margin: 28px 0 18px;
+    border-top: 1px solid var(--edge);
+  }
+  & dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  & dd {
+    font:
+      14px/1.5 var(--font-mono),
+      monospace;
+    color: var(--muted);
+    text-align: right;
+  }
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--canvas);
+  background: var(--ink);
+  min-height: 46px;
+  margin-top: 24px;
+  padding: 10px 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  &:hover {
+    color: var(--canvas);
+    opacity: 0.85;
+  }
+}
+.stage,
+.strip button {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  & img {
+    object-fit: contain;
+  }
+}
+.stage {
+  aspect-ratio: 1.42;
+  & img {
+    padding: 5%;
+    filter: drop-shadow(0 9px 9px rgb(0 0 0 / 0.15));
+  }
+}
+.strip {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+  & button {
+    width: 22%;
+    aspect-ratio: 1.5;
+    min-height: 44px;
+    &[aria-pressed='true'] {
+      outline: 1px solid var(--ink);
+      outline-offset: 3px;
+    }
+    &:hover {
+      background: var(--surface-strong);
+    }
+    & img {
+      padding: 6%;
+    }
+  }
+}
+.story {
+  & section {
+    margin-top: 38px;
+  }
+  & h2 {
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  & > a {
+    display: inline-block;
+    margin-top: 40px;
+  }
+}
+.caption {
+  font-size: 14px;
+  margin-top: 16px;
+}
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .identity {
+    position: static;
+    & img {
+      width: 88px;
+      height: auto;
+    }
+    & dl {
+      margin: 20px 0 12px;
+    }
+  }
+  .strip button {
+    width: 26%;
+  }
+}
+@media (max-height: 720px) {
+  .identity {
+    position: static;
+  }
+}

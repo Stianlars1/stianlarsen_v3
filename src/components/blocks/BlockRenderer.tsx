@@ -1,3 +1,4 @@
+import { productForURL, productPath } from '@/lib/products'
 import Image from 'next/image'
 
 import { CallToAction } from '@/components/blocks/CallToAction'
@@ -35,6 +36,8 @@ const resolveTarget = (link?: LinkTarget | null): Target | null => {
   }
 
   if (link?.url) {
+    const product = productForURL(link.url)
+    if (product) return { href: productPath(product.slug), internal: true, newTab: false }
     const path = toInternalPath(link.url)
     return { href: path ?? link.url, internal: Boolean(path) && !newTab, newTab }
   }
@@ -87,7 +90,9 @@ const resolveThemedImage = (source: LogoSource): ThemedImage | null => {
   }
 }
 
-const toIndexItems = (items: Extract<Block, { blockType: 'indexList' }>['items']): IndexListItem[] =>
+const toIndexItems = (
+  items: Extract<Block, { blockType: 'indexList' }>['items'],
+): IndexListItem[] =>
   items.map((item, index) => {
     const target = resolveTarget(item.link)
 
@@ -124,13 +129,7 @@ function IdentityHeader({ settings, title }: { settings: SiteSetting; title: str
   )
 }
 
-function BlockFrame({
-  block,
-  children,
-}: {
-  block: Block
-  children: React.ReactNode
-}) {
+function BlockFrame({ block, children }: { block: Block; children: React.ReactNode }) {
   const settings = 'settings' in block ? block.settings : undefined
   const tight = settings?.spacing === 'tight'
 
