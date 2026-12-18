@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import payload from 'payload'
 import type { SanitizedConfig } from 'payload'
 
+import { dbhost } from '@/content/dbhost'
 import { previewPages, previewSettings } from '@/content/editorial-preview'
 import type { Media, Page } from '@/payload-types'
 
@@ -49,7 +50,7 @@ const assets = [
     path: path.resolve(dirname, '../public/preview/tinify.png'),
   },
   {
-    alt: 'DBHost logo',
+    alt: dbhost.logoAlt,
     filename: 'dbhost.png',
     path: path.resolve(dirname, '../public/preview/dbhost.png'),
   },

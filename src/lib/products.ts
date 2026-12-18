@@ -1,3 +1,5 @@
+import { dbhost } from '@/content/dbhost'
+
 export type Product = {
   slug: string
   name: string
@@ -13,6 +15,14 @@ export type Product = {
   spec?: [string, string]
   images?: [string, string][]
   note?: string
+  tagline?: string
+  applicationCategory?: string
+  toolsIntro?: string
+  packages?: { title: string; description: string; url: string }[]
+  links?: {
+    label: string
+    url: string
+  }[]
 }
 
 const macApps: Product[] = [
@@ -134,7 +144,7 @@ function product(
 }
 const web = 'Web apps'
 const dev = 'Developer tools'
-export const products = [
+export const products: Product[] = [
   ...macApps,
   product(
     web,
@@ -184,16 +194,31 @@ export const products = [
     'I built Tintful to see how a brand color behaves on buttons, text and backgrounds.',
     'The generator assigns colors to interface roles and checks contrast before you export a theme.',
   ),
-  product(
-    web,
-    'dbhost',
-    'DBHost',
-    'https://dbhost.app',
-    'Set up and manage PostgreSQL databases.',
-    'I built DBHost to bring provisioning and everyday database work into one place.',
-    'A dashboard and CLI handle database management. Connection pooling, SQL roles and a query explorer support day-to-day work.',
-    'Free plan available',
-  ),
+  {
+    ...dbhost,
+    slug: 'dbhost',
+    group: web,
+    applicationCategory: 'DeveloperApplication',
+    action: 'Visit DBHost',
+    price: 'Free plan available',
+    purpose:
+      'I built DBHost so small teams could use Postgres without running a database server. Create a database, copy the connection string and set DATABASE_URL in your app.',
+    detail:
+      'I built and run the PostgreSQL 16 infrastructure with PgBouncer and TLS. I designed and built the web dashboard around three separate logins for app traffic, schema changes and read-only reports. You can also check performance and restore daily backups there.',
+    images: [
+      ['preview.webp', 'DBHost landing page showing how to connect an app'],
+      ['dashboard.webp', 'Database dashboard with storage and connection counts'],
+      ['connect.webp', 'Connection settings with separate SQL logins and Next.js starters'],
+    ],
+    links: [
+      { label: 'Dashboard', url: 'https://dbhost.app/dashboard' },
+      { label: 'Pricing', url: 'https://dbhost.app/pricing' },
+      { label: 'Docs', url: 'https://docs.dbhost.app/' },
+      { label: 'Next.js starters', url: 'https://docs.dbhost.app/guides/nextjs-postgres' },
+      { label: 'REST API', url: 'https://docs.dbhost.app/api-reference/introduction' },
+      { label: 'SDK and MCP', url: 'https://docs.dbhost.app/guides/sdk-mcp' },
+    ],
+  },
   product(
     web,
     'rampkit',

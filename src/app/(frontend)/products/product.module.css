@@ -10,6 +10,11 @@
   & img {
     margin-bottom: 20px;
   }
+  & .webLogo {
+    width: 72px;
+    height: auto;
+    border-radius: 16px;
+  }
   & h1 {
     font-size: 29px;
     font-weight: 600;
@@ -98,6 +103,7 @@
   }
 }
 .story {
+  min-width: 0;
   & section {
     margin-top: 38px;
   }
@@ -112,6 +118,17 @@
     margin-top: 40px;
   }
 }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 24px;
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 .caption {
   font-size: 14px;
   margin-top: 16px;
@@ -122,6 +139,15 @@
   }
   .identity {
     position: static;
+    & .webLogo {
+      width: 40px;
+      border-radius: 9px;
+      float: left;
+      margin: 0 12px 0 0;
+    }
+    & .webLogo + h1 {
+      line-height: 40px;
+    }
     & img {
       width: 88px;
       height: auto;

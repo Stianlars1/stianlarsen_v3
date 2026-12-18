@@ -1,3 +1,4 @@
+import { dbhost } from '@/content/dbhost'
 import type { Media, Page, SiteSetting } from '@/payload-types'
 
 /* ==========================================================================
@@ -77,7 +78,7 @@ const larsenUtviklingLogo = previewMedia(
   '/preview/larsen-utvikling.png',
 )
 const tinifyLogo = previewMedia(6, 'Tinify logo', '/preview/tinify.png')
-const dbhostLogo = previewMedia(7, 'DBHost logo', '/preview/dbhost.png')
+const dbhostLogo = previewMedia(7, dbhost.logoAlt, '/preview/dbhost.png')
 const spissLogo = previewMedia(8, 'Spiss logo', '/preview/spiss.png')
 const larsenSkillsLightLogo = previewMedia(
   9,
@@ -137,7 +138,6 @@ const anchored = (anchor: string) => ({ anchor, spacing: 'default' as const })
 
 const openSourceItems = [
   ['payload-img-convert', 'https://www.npmjs.com/package/payload-img-convert'],
-  ['@dbhost-app/cli', 'https://www.npmjs.com/package/@dbhost-app/cli'],
   ['@stianlarsen/copy-to-clipboard', 'https://www.npmjs.com/package/@stianlarsen/copy-to-clipboard'],
   ['@stianlarsen/border-beam', 'https://www.npmjs.com/package/@stianlarsen/border-beam'],
   ['@stianlarsen/meteors', 'https://www.npmjs.com/package/@stianlarsen/meteors'],
@@ -207,11 +207,11 @@ const selectedWorkItems = [
     title: 'Tinify',
   },
   {
-    description: 'Product',
+    description: dbhost.cardLabel,
     id: 'dbhost',
     image: dbhostLogo,
-    link: { newTab: true, page: null, type: 'custom' as const, url: 'https://dbhost.app' },
-    title: 'DBHost',
+    link: { newTab: true, page: null, type: 'custom' as const, url: dbhost.url },
+    title: dbhost.name,
   },
   {
     description: 'Product',
@@ -477,7 +477,9 @@ export const previewWorkPage = page({
       items: selectedWorkItems.map(({ description, ...item }) => ({
         ...item,
         id: `work-${item.id}`,
-        meta: description,
+        ...(item.id === 'dbhost'
+          ? { description: dbhost.summary, meta: 'Product' }
+          : { meta: description }),
       })),
       settings: anchored('selected-work'),
     },
@@ -502,6 +504,21 @@ export const previewWorkPage = page({
   slug: 'work',
   title: 'Work',
 })
+
+export const dbhostTools: LayoutBlock = {
+  blockType: 'indexList',
+  heading: 'DBHost developer tools',
+  description: dbhost.toolsIntro,
+  id: 'resources-dbhost',
+  items: dbhost.packages.map(({ title, description, url }) => ({
+    id: title.slice(1).replace('/', '-'),
+    title,
+    description,
+    link: { newTab: true, page: null, type: 'custom', url },
+    meta: 'npm',
+  })),
+  settings: anchored('dbhost'),
+}
 
 export const previewResourcesPage = page({
   id: 4,
@@ -608,6 +625,7 @@ export const previewResourcesPage = page({
       ],
       settings: anchored('tinify'),
     },
+    dbhostTools,
     {
       blockType: 'prose',
       content: richText(
