@@ -1,3 +1,4 @@
+import { brisky } from '@/content/brisky'
 import { dbhost } from '@/content/dbhost'
 
 export type Product = {
@@ -14,6 +15,7 @@ export type Product = {
   platform?: string
   spec?: [string, string]
   images?: [string, string][]
+  demo?: [file: string, description: string]
   note?: string
   tagline?: string
   applicationCategory?: string
@@ -26,6 +28,25 @@ export type Product = {
 }
 
 const macApps: Product[] = [
+  {
+    ...brisky,
+    group: 'Mac apps',
+    applicationCategory: 'UtilitiesApplication',
+    platform: 'macOS 26+',
+    spec: ['Processor', 'Apple silicon'],
+    download: 'https://brisky.sh/download',
+    purpose:
+      'An app icon tells me which app is open. When I have three windows from the same app, I want to see which one I’m switching to. I built Brisky to put those windows behind the shortcut I already use.',
+    detail:
+      'I built Brisky in SwiftUI and AppKit. Compact Row and Grid keep the switcher small. In Focus and Gallery, you can arrange folders, browser tabs and music controls alongside your windows.',
+    images: [
+      ['focus.jpg', 'Focus with the app switcher surrounded by widgets'],
+      ['gallery.jpg', 'Gallery with individual window previews and folder shortcuts'],
+      ['grid.jpg', 'Grid with Safari selected'],
+      ['row.jpg', 'Compact Row with running apps'],
+    ],
+    demo: ['gallery-demo.mp4', 'Moving Files and Folders beside Browser Tabs in Gallery'],
+  },
   {
     slug: 'framesnapper',
     name: 'FrameSnapper',

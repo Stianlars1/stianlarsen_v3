@@ -53,6 +53,8 @@ export default async function Product({ params }: Props) {
               name: p.name,
               description: p.summary,
               applicationCategory: p.applicationCategory,
+              operatingSystem: p.platform,
+              downloadUrl: p.download,
               url: p.url,
               mainEntityOfPage: absoluteURL(productPath(p.slug)),
               author: {
@@ -104,7 +106,11 @@ export default async function Product({ params }: Props) {
           {p.download && <a href={p.url}>Product website ↗</a>}
         </header>
         <div className={styles.story}>
-          <Gallery key={p.slug} slides={slides} />
+          <Gallery
+            key={p.slug}
+            slides={slides}
+            demo={p.demo && { src: imagePath(p.slug, p.demo[0]), alt: p.demo[1] }}
+          />
           {p.note && <p className={styles.caption}>{p.note}</p>}
           <section>
             <h2>Why I built it</h2>

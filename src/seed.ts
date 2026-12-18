@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import payload from 'payload'
 import type { SanitizedConfig } from 'payload'
 
+import { brisky } from '@/content/brisky'
 import { dbhost } from '@/content/dbhost'
 import { previewPages, previewSettings } from '@/content/editorial-preview'
 import type { Media, Page } from '@/payload-types'
@@ -19,6 +20,11 @@ const forcePageSlugs = new Set(
 )
 
 const assets = [
+  {
+    alt: brisky.iconAlt,
+    filename: 'icon.png',
+    path: path.resolve(dirname, '../public/products/brisky/icon.png'),
+  },
   {
     alt: 'Portrait of Stian Larsen',
     filename: 'stian-photo.jpg',

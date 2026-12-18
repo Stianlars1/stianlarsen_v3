@@ -1,3 +1,4 @@
+import { brisky } from '@/content/brisky'
 import { dbhost } from '@/content/dbhost'
 import type { Media, Page, SiteSetting } from '@/payload-types'
 
@@ -222,7 +223,17 @@ const selectedWorkItems = [
   },
 ]
 
+export const briskyItem = {
+  description: brisky.summary,
+  id: brisky.slug,
+  image: previewMedia(11, brisky.iconAlt, '/products/brisky/icon.png'),
+  link: { newTab: true, page: null, type: 'custom' as const, url: brisky.url },
+  meta: 'App',
+  title: brisky.name,
+}
+
 const macosAppItems = [
+  briskyItem,
   {
     description: 'Menu bar control for your local dev servers',
     id: 'station',
