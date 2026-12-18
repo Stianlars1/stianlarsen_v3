@@ -1,7 +1,7 @@
-import { products, productPath } from '@/lib/products'
+import { productPath } from '@/lib/catalog'
 import type { MetadataRoute } from 'next'
 
-import { getPublishedPages } from '@/lib/cms/data'
+import { getCatalog, getPublishedPages } from '@/lib/cms/data'
 import { absoluteURL } from '@/lib/site-url'
 
 /* Built from the CMS rather than a hardcoded list, so a page added in /admin
@@ -9,7 +9,7 @@ import { absoluteURL } from '@/lib/site-url'
    publish. Pages marked "no index" are left out so the sitemap never advertises
    something the page itself asks to hide. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = await getPublishedPages()
+  const [pages, { projects }] = await Promise.all([getPublishedPages(), getCatalog()])
 
   const cms: MetadataRoute.Sitemap = pages
     .filter((page) => !page.meta?.noIndex)
@@ -21,7 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   return [
     ...cms,
-    { url: absoluteURL('/products') },
-    ...products.map(({ slug }) => ({ url: absoluteURL(productPath(slug)) })),
+    ...projects.map(({ slug, updatedAt }) => ({
+      url: absoluteURL(productPath(slug)),
+      lastModified: updatedAt,
+    })),
   ]
 }

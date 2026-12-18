@@ -25,8 +25,6 @@ export function SiteShell({
     .map((item) => resolveCMSLink(item.link))
     .filter((link): link is NonNullable<typeof link> => Boolean(link))
     .map((link) => ({ href: link.href, label: link.label }))
-  if (!links.some((link) => link.href === '/products'))
-    links.splice(2, 0, { label: 'Products', href: '/products' })
   const back = productDetail ? { backHref: '/products', backLabel: 'All products' } : {}
   const showToggle = settings.theme?.allowSwitching !== false
 

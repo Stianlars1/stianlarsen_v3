@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/cms/access'
@@ -15,6 +16,14 @@ export const Media: CollectionConfig = {
     useAsTitle: 'alt',
   },
   hooks: {
+    // Give the original and every generated size one stem before Blob upload.
+    beforeOperation: [
+      ({ operation, req }) => {
+        if (req.file && (operation === 'create' || operation === 'update')) {
+          req.file.name = randomUUID() + '-' + req.file.name
+        }
+      },
+    ],
     afterChange: [revalidateOnChange],
     afterDelete: [revalidateOnDelete],
   },
@@ -44,7 +53,7 @@ export const Media: CollectionConfig = {
         withoutEnlargement: true,
       },
     ],
-    mimeTypes: ['image/*'],
+    mimeTypes: ['image/*', 'video/mp4'],
     staticDir: 'public/media',
   },
 }

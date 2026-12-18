@@ -109,3 +109,30 @@ export const getPublishedSiteData = cache(async (slug?: string): Promise<SiteDat
     settings,
   }
 })
+
+export const getCatalog = cache(
+  unstable_cache(
+    async () => {
+      const payload = await getPayload({ config })
+      const options = {
+        overrideAccess: false,
+        depth: 1,
+        draft: false,
+        pagination: false,
+        where: { _status: { equals: 'published' } },
+        sort: ['position', 'id'],
+      }
+      const [projects, resources] = await Promise.all([
+        payload.find({ ...options, collection: 'projects' }),
+        payload.find({
+          ...options,
+          collection: 'resources',
+          populate: { projects: { slug: true } },
+        }),
+      ])
+      return { projects: projects.docs, resources: resources.docs }
+    },
+    ['catalog', deployment],
+    cacheOptions,
+  ),
+)

@@ -1,9 +1,9 @@
-import { productForURL, productPath } from '@/lib/products'
+import { Catalog } from './Catalog'
 import Image from 'next/image'
 
 import { CallToAction } from '@/components/blocks/CallToAction'
 import { Cards, type CardItem } from '@/components/blocks/Cards'
-import type { ThemedImage } from '@/components/blocks/BlockImage'
+import { resolveThemedImage } from '@/lib/cms/themed-image'
 import { CodeBlock } from '@/components/blocks/CodeBlock'
 import { Figure } from '@/components/blocks/Figure'
 import { IndexList, type IndexListItem } from '@/components/blocks/IndexList'
@@ -36,8 +36,6 @@ const resolveTarget = (link?: LinkTarget | null): Target | null => {
   }
 
   if (link?.url) {
-    const product = productForURL(link.url)
-    if (product) return { href: productPath(product.slug), internal: true, newTab: false }
     const path = toInternalPath(link.url)
     return { href: path ?? link.url, internal: Boolean(path) && !newTab, newTab }
   }
@@ -57,37 +55,6 @@ const resolveImage = (value?: Media | number | null): { alt: string; url: string
   }
 
   return { alt: media.alt ?? '', url: resolveMediaSource(media) }
-}
-
-type LogoSource = {
-  image?: Media | number | null
-  imageDark?: Media | number | null
-  invertDark?: boolean | null
-  invertLight?: boolean | null
-}
-
-/* Dark theme falls back to the light image, so "invert in dark" works on its
-   own — a black logo needs one file, not two. A second <img> is only rendered
-   when the two themes actually differ. */
-const resolveThemedImage = (source: LogoSource): ThemedImage | null => {
-  const light = resolveImage(source.image)
-  const darkMedia = resolveImage(source.imageDark)
-
-  if (!light && !darkMedia) {
-    return null
-  }
-
-  const invertLight = Boolean(source.invertLight)
-  const invertDark = Boolean(source.invertDark)
-  const base = light ?? darkMedia!
-  const dark = darkMedia ?? base
-
-  const differs = dark.url !== base.url || invertDark !== invertLight
-
-  return {
-    dark: differs ? { ...dark, invert: invertDark } : null,
-    light: { ...base, invert: invertLight },
-  }
 }
 
 const toIndexItems = (
@@ -152,6 +119,12 @@ export function BlockRenderer({ blocks, settings }: { blocks: Block[]; settings:
     const key = block.id ?? block.blockType
 
     switch (block.blockType) {
+      case 'catalog':
+        return (
+          <BlockFrame block={block} key={key}>
+            <Catalog block={block} />
+          </BlockFrame>
+        )
       case 'pageHeader':
         return (
           <BlockFrame block={block} key={key}>

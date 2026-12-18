@@ -104,6 +104,6 @@ export const Pages: CollectionConfig = {
         interval: 600,
       },
     },
-    maxPerDoc: 30,
+    maxPerDoc: 100,
   },
 }

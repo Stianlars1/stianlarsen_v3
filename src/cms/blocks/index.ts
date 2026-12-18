@@ -285,6 +285,42 @@ const CallToActionBlock: Block = {
 }
 
 export const pageBlocks: Block[] = [
+  {
+    slug: 'catalog',
+    interfaceName: 'CatalogBlock',
+    imageURL: '/catalog.svg',
+    imageAltText: 'List of projects or resources',
+    fields: [
+      {
+        name: 'source',
+        type: 'select',
+        required: true,
+        defaultValue: 'projects',
+        options: [
+          { label: 'Products with category filters', value: 'projects' },
+          { label: 'Resources grouped by project', value: 'resources' },
+          { label: 'Featured products', value: 'featuredProjects' },
+          { label: 'Featured resources', value: 'featuredResources' },
+        ],
+      },
+      { name: 'heading', type: 'text' },
+      {
+        name: 'limit',
+        type: 'number',
+        min: 1,
+        admin: { condition: (_, data) => data.source?.startsWith('featured') },
+      },
+      {
+        name: 'moreLabel',
+        type: 'text',
+        admin: {
+          description: 'Use {count} for the total.',
+          condition: (_, data) => data.source?.startsWith('featured'),
+        },
+      },
+      blockSettings(),
+    ],
+  },
   PageHeaderBlock,
   ProseBlock,
   IndexListBlock,

@@ -20,7 +20,7 @@ export function BlockImage({ image, size }: { image: ThemedImage; size: number }
   if (!image.dark) {
     return (
       <Image
-        alt={image.light.alt}
+        alt=""
         className={classNames(image.light.invert && 'is-inverted')}
         height={size}
         src={image.light.url}
@@ -32,7 +32,7 @@ export function BlockImage({ image, size }: { image: ThemedImage; size: number }
   return (
     <>
       <Image
-        alt={image.light.alt}
+        alt=""
         className={classNames('only-light', image.light.invert && 'is-inverted')}
         height={size}
         src={image.light.url}

@@ -23,7 +23,7 @@ const nextConfig = {
     /* Files used to be proxied through Payload at /api/media/file/<name>.
        Crawlers and shared links still hold those URLs, so send them to the
        same file on the CDN. */
-    return blobHostname
+    const mediaRedirects = blobHostname
       ? [
           {
             destination: `https://${blobHostname}/:file`,
@@ -32,6 +32,12 @@ const nextConfig = {
           },
         ]
       : []
+    return [
+      { source: '/work', destination: '/products', permanent: true },
+      { source: '/og/work', destination: '/og/products', permanent: true },
+      { source: '/products/taskbuddy', destination: '/products/blumo', permanent: true },
+      ...mediaRedirects,
+    ]
   },
 }
 

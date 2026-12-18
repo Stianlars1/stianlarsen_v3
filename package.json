@@ -15,7 +15,6 @@
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
-    "seed": "pnpm payload seed",
     "vercel-build": "pnpm migrate && pnpm build"
   },
   "dependencies": {

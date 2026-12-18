@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 import { Media } from '@/cms/collections/Media'
+import { Projects, Resources } from '@/cms/collections/catalog'
 import { Pages } from '@/cms/collections/Pages'
 import { Users } from '@/cms/collections/Users'
 import { Navigation } from '@/cms/globals/Navigation'
@@ -25,13 +26,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  bin: [
-    {
-      key: 'seed',
-      scriptPath: path.resolve(dirname, 'seed.ts'),
-    },
-  ],
-  collections: [Users, Media, Pages],
+  collections: [Users, Media, Pages, Projects, Resources],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
@@ -42,7 +37,7 @@ export default buildConfig({
   globals: [SiteSettings, Navigation],
   plugins: [
     vercelBlobStorage({
-      addRandomSuffix: true,
+      addRandomSuffix: false,
       alwaysInsertFields: true,
       collections: {
         media: {

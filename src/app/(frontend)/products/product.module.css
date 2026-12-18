@@ -7,8 +7,14 @@
 .identity {
   position: sticky;
   top: 36px;
-  & img {
+  & .logo {
     margin-bottom: 20px;
+    width: 140px;
+    overflow: hidden;
+    & img {
+      width: 100%;
+      height: auto;
+    }
   }
   & .webLogo {
     width: 72px;
@@ -162,7 +168,7 @@
     & .webLogo + h1 {
       line-height: 40px;
     }
-    & img {
+    & .logo:not(.webLogo) {
       width: 88px;
       height: auto;
     }

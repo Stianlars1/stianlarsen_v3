@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     media: Media;
     pages: Page;
+    projects: Project;
+    resources: Resource;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +82,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -202,7 +206,14 @@ export interface Page {
   slug: string;
   isHome?: boolean | null;
   layout: (
-    PageHeaderBlock | ProseBlock | IndexListBlock | CardGridBlock | CodeBlockBlock | FigureBlock | CallToActionBlock
+    | CatalogBlock
+    | PageHeaderBlock
+    | ProseBlock
+    | IndexListBlock
+    | CardGridBlock
+    | CodeBlockBlock
+    | FigureBlock
+    | CallToActionBlock
   )[];
   meta?: {
     /**
@@ -216,6 +227,29 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogBlock".
+ */
+export interface CatalogBlock {
+  source: 'projects' | 'resources' | 'featuredProjects' | 'featuredResources';
+  heading?: string | null;
+  limit?: number | null;
+  /**
+   * Use {count} for the total.
+   */
+  moreLabel?: string | null;
+  settings?: {
+    /**
+     * Optional in-page anchor. Lowercase words separated by hyphens.
+     */
+    anchor?: string | null;
+    spacing?: ('default' | 'tight') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'catalog';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -451,6 +485,132 @@ export interface CallToActionBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  name: string;
+  /**
+   * Public URL under /products. Keep stable after publishing.
+   */
+  slug: string;
+  category: 'Mac apps' | 'Web apps' | 'Developer tools';
+  featured?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  position: number;
+  summary: string;
+  tagline?: string | null;
+  purpose: string;
+  detail: string;
+  url: string;
+  download?: string | null;
+  action?: string | null;
+  price?: string | null;
+  platform?: string | null;
+  spec?: {
+    label?: string | null;
+    value?: string | null;
+  };
+  logo?: {
+    image?: (number | null) | Media;
+    /**
+     * Flips the image to its negative, for a light mark on the light canvas.
+     */
+    invertLight?: boolean | null;
+    /**
+     * Optional. Leave empty to reuse the image above in dark theme.
+     */
+    imageDark?: (number | null) | Media;
+    /**
+     * Flips whichever image shows in dark theme, for a dark mark on the dark canvas.
+     */
+    invertDark?: boolean | null;
+  };
+  /**
+   * First image is the cover. Drag to reorder.
+   */
+  gallery: {
+    image: number | Media;
+    id?: string | null;
+  }[];
+  note?: string | null;
+  demo?: (number | null) | Media;
+  toolsIntro?: string | null;
+  links?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+    /**
+     * Optional Schema.org software category.
+     */
+    applicationCategory?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  title: string;
+  /**
+   * For example npm, MCP, GitHub or Guide.
+   */
+  kind: string;
+  description?: string | null;
+  url: string;
+  /**
+   * Also show this resource on the linked product page.
+   */
+  project?: (number | null) | Project;
+  openSource?: boolean | null;
+  featured?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  position: number;
+  command?: string | null;
+  linkLabel?: string | null;
+  links?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  logo?: {
+    image?: (number | null) | Media;
+    /**
+     * Flips the image to its negative, for a light mark on the light canvas.
+     */
+    invertLight?: boolean | null;
+    /**
+     * Optional. Leave empty to reuse the image above in dark theme.
+     */
+    imageDark?: (number | null) | Media;
+    /**
+     * Flips whichever image shows in dark theme, for a dark mark on the dark canvas.
+     */
+    invertDark?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -484,6 +644,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: number | Resource;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -607,6 +775,7 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        catalog?: T | CatalogBlockSelect<T>;
         pageHeader?: T | PageHeaderBlockSelect<T>;
         prose?: T | ProseBlockSelect<T>;
         indexList?: T | IndexListBlockSelect<T>;
@@ -626,6 +795,24 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogBlock_select".
+ */
+export interface CatalogBlockSelect<T extends boolean = true> {
+  source?: T;
+  heading?: T;
+  limit?: T;
+  moreLabel?: T;
+  settings?:
+    | T
+    | {
+        anchor?: T;
+        spacing?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -795,6 +982,101 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
       };
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  category?: T;
+  featured?: T;
+  position?: T;
+  summary?: T;
+  tagline?: T;
+  purpose?: T;
+  detail?: T;
+  url?: T;
+  download?: T;
+  action?: T;
+  price?: T;
+  platform?: T;
+  spec?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+      };
+  logo?:
+    | T
+    | {
+        image?: T;
+        invertLight?: T;
+        imageDark?: T;
+        invertDark?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  note?: T;
+  demo?: T;
+  toolsIntro?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        applicationCategory?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  description?: T;
+  url?: T;
+  project?: T;
+  openSource?: T;
+  featured?: T;
+  position?: T;
+  command?: T;
+  linkLabel?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  logo?:
+    | T
+    | {
+        image?: T;
+        invertLight?: T;
+        imageDark?: T;
+        invertDark?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
